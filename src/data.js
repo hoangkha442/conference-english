@@ -14,28 +14,6 @@ export const PHASES = [
     listen: 'Như giai đoạn 3.', cards: 'Không thêm thẻ mới, chỉ ôn' },
 ];
 
-export const BLOCKS_A = [
-  { name: 'Ôn Anki', min: 10, how: 'Ôn hết thẻ đến hạn. Nhìn mặt tiếng Việt, NÓI TO cả câu tiếng Anh, rồi mới lật.' },
-  { name: 'Nghe có chủ đích', min: 15, how: 'Lượt 1 không phụ đề, nói lại ý chính 1–2 câu. Lượt 2 có phụ đề, chép cụm hay. Lượt 3 shadowing 1 phút.' },
-  { name: 'Ngữ pháp & mẫu câu', min: 15, how: 'Đọc điểm của ngày (5\'), rồi drill nói 10\': tự đặt 8–10 câu về nghiên cứu của mình. Không viết trước.' },
-  { name: 'Nói ghi âm 4/3/2', min: 15, how: 'Ghi 3–5 từ khóa (1\') → nói 3\' ghi âm → sửa bằng AI 6\' → nói lại 2\' → nói lại 1\'30".' },
-  { name: 'Ghi sổ & tạo thẻ', min: 5, how: 'Ghi 2–3 lỗi vào So_hoc/Loi_hay_gap.md; tạo tối đa 8 thẻ Anki mới.' },
-];
-export const BLOCKS_B = [
-  { name: 'Ôn Anki', min: 10, how: 'Như cũ; thẻ mới lấy từ chính script của bạn.' },
-  { name: 'Nghe + shadowing', min: 5, how: 'Nói đè theo người nói, bắt chước nhịp và chỗ ngắt; chép 1–2 câu chuyển ý hay.' },
-  { name: 'Viết / sửa script', min: 15, how: 'Làm việc "khối 3" của ngày.' },
-  { name: 'Luyện nói', min: 25, how: 'Nói phần của ngày ít nhất 3 lần, ghi âm lần cuối.' },
-  { name: 'Ghi sổ', min: 5, how: 'Ghi câu bị vấp; đơn giản hóa câu đó ngay trong script.' },
-];
-export const BLOCKS_SUN = [
-  { name: 'Ôn Anki', min: 10, how: 'Như thường lệ.' },
-  { name: 'Ôn mẫu câu tuần', min: 15, how: 'Đọc to toàn bộ mẫu câu của tuần, che tiếng Anh, tự nói lại.' },
-  { name: 'Bài kiểm tra tuần', min: 20, how: 'Làm đề Chủ nhật, ghi âm 1 lần duy nhất, không dừng.' },
-  { name: 'Tự chấm', min: 10, how: 'Nghe lại, chấm 4 tiêu chí (1–5), đếm số lần dừng hẳn/phút, nhập vào trang Điểm.' },
-  { name: 'Xem trước tuần sau', min: 5, how: 'Đọc lướt bảng tuần sau.' },
-];
-
 const w = (n, phase, title, days, note) => ({ n, phase, title, days, note });
 
 export const WEEKS = [

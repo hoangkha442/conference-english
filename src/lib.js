@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { START, WEEKS, PHASES } from './data.js';
 import { BLOCKS, PLANS } from './blocks.js';
+import { LESSONS } from './lessons.js';
 
 export const TOTAL = WEEKS.length * 7;
 export const DAY_FULL = ['Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy', 'Chủ nhật'];
@@ -41,14 +42,52 @@ export function parseGrammar(k3) {
   return { title, ex };
 }
 
+/* ---------- từ vựng + câu mẫu của buổi ---------- */
+const pair = (x) => { const k = x.indexOf(' = '); return [x.slice(0, k), x.slice(k + 3)]; };
+const own = (wn, d) => { const e = LESSONS[wn]?.[d]; return e && !e.r ? e : null; };
+/** { kind: 'new' | 'review', title, v: [[en, vi]], s: [[en, vi]] } hoặc null */
+export function lessonFor(i) {
+  const wn = Math.floor(i / 7) + 1, d = i % 7, e = LESSONS[wn]?.[d];
+  if (e && !e.r) return { kind: 'new', title: 'Học hôm nay', v: e.v.map(pair), s: e.s.map(pair) };
+  if (e?.r) {
+    const s = e.r.flatMap((w) => [0, 1, 2, 3, 4, 5].flatMap((x) => own(w, x)?.s || []));
+    return { kind: 'review', title: `Ôn câu mẫu tuần ${e.r.join(' và ')}`, v: [], s: s.map(pair) };
+  }
+  if (d >= 5) {
+    const days = [...Array(d).keys()].map((x) => own(wn, x)).filter(Boolean);
+    if (days.length) return { kind: 'review', title: 'Ôn lại cả tuần', v: days.flatMap((x) => x.v).map(pair), s: days.flatMap((x) => x.s).map(pair) };
+  }
+  return null;
+}
+
+/** File nhập Anki: mặt trước = tiếng Việt + gợi ý chữ đầu, mặt sau = tiếng Anh. */
+const hint = (en) => {
+  const w = en.split(/\s+/).filter((x) => /\w/.test(x));
+  return w.length <= 3 ? w.map((x) => x[0] + '…').join(' ') : `${w[0]} ${w.slice(1, 3).map((x) => x[0] + '…').join(' ')}`;
+};
+export const ankiText = (lesson) => ['#separator:tab', '#html:false', '#columns:Front;Back',
+  ...[...lesson.v, ...lesson.s].map(([en, vi]) => `${vi} (${hint(en)})\t${en}`.replace(/\n/g, ' '))].join('\n');
+
+const LISTEN_LINKS = [
+  [4, 'https://www.bbc.co.uk/learningenglish/english/features/6-minute-english', 'Mở 6 Minute English'],
+  [6, 'https://www.youtube.com/results?search_query=three+minute+thesis+final', 'Mở video 3MT'],
+  [9, 'https://www.ted.com/talks?sort=popular&topics%5B%5D=science', 'Mở TED Talks'],
+];
+
 /** Danh sách khối của buổi i, đã gắn nhiệm vụ + ví dụ của đúng ngày đó. */
 export function planFor(i) {
   const wn = Math.floor(i / 7) + 1, d = i % 7;
   const week = WEEKS[wn - 1], ph = phaseOf(wn), [k3, k4] = week.days[d];
   const key = week.phase === 4 ? 'p4' : d === 6 ? 'sun' : week.phase <= 2 ? 'a' : 'b';
+  const lesson = lessonFor(i);
   return PLANS[key].map((id) => {
     const b = { id, ...BLOCKS[id] };
-    if (id === 'listen' || id === 'listen3') b.task = ph.listen;
+    if (id === 'listen' || id === 'listen3') {
+      b.task = ph.listen;
+      const l = LISTEN_LINKS.find(([w]) => wn <= w);
+      if (l) b.link = [l[1], l[2]];
+    }
+    if (lesson?.kind === 'new' && ['speak', 'practice', 'rehearse'].includes(id)) b.use = lesson.v.map(([en]) => en);
     if (id === 'grammar') { const g = parseGrammar(k3); b.task = g.title; if (g.ex.length) b.example = { type: 'list', items: g.ex }; }
     if (['speak', 'practice', 'sunTest', 'rehearse'].includes(id)) b.task = k4;
     if (id === 'script') b.task = k3;

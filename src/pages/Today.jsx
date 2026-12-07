@@ -1,10 +1,11 @@
-﻿import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Alert, Button, Card, Checkbox, Collapse, Progress, Result, Tag } from 'antd';
-import { CheckOutlined, ClockCircleOutlined, FlagOutlined, LeftOutlined, RightOutlined } from '@ant-design/icons';
+import { CheckOutlined, ClockCircleOutlined, ExportOutlined, FlagOutlined, LeftOutlined, RightOutlined } from '@ant-design/icons';
 import { WEEKS, PREP } from '../data.js';
 import { useStore, setState } from '../store.js';
-import { TOTAL, DAY_FULL, dateOf, fmt, todayIdx, phaseOf, isTestDay, planFor, doneCount, go } from '../lib.js';
+import { TOTAL, DAY_FULL, dateOf, fmt, todayIdx, phaseOf, isTestDay, planFor, lessonFor, doneCount, go } from '../lib.js';
 import { Example, Label, CopyPrompt, TimerButton } from '../components/ui.jsx';
+import LessonCard from '../components/LessonCard.jsx';
 
 export default function Today({ i }) {
   const ti = todayIdx();
@@ -23,6 +24,7 @@ function Session({ i, ti }) {
   const s = useStore();
   const wn = Math.floor(i / 7) + 1, d = i % 7, week = WEEKS[wn - 1], ph = phaseOf(wn);
   const blocks = planFor(i);
+  const lesson = lessonFor(i);
   const doneSet = new Set(s.blocks[i] || []);
   const allDone = !!s.done[i] || blocks.every((b) => doneSet.has(b.id));
   const isDone = (b) => allDone || doneSet.has(b.id);
@@ -72,6 +74,12 @@ function Session({ i, ti }) {
             <div className="rounded-lg border border-line bg-page p-3.5">
               <Label>{b.taskLabel || 'Nhiệm vụ'}</Label>
               <div className="font-medium">{b.task}</div>
+              {b.use && (
+                <div className="mt-3 border-t border-line pt-3">
+                  <div className="mb-1.5 text-[13px] text-ink-2">Cố dùng các cụm của hôm nay:</div>
+                  <div className="flex flex-wrap gap-1.5">{b.use.map((u) => <Tag key={u} color="blue" className="m-0">{u}</Tag>)}</div>
+                </div>
+              )}
             </div>
           )}
           <div>
@@ -88,7 +96,9 @@ function Session({ i, ti }) {
           <div className="flex flex-wrap gap-2 border-t border-line pt-4">
             <TimerButton min={b.min} />
             {b.prompt != null && <CopyPrompt k={b.prompt} />}
-            {b.link && <Button href={b.link[0]}>{b.link[1]}</Button>}
+            {b.link && (b.link[0].startsWith('http')
+              ? <Button href={b.link[0]} target="_blank" rel="noopener noreferrer" icon={<ExportOutlined />} iconPlacement="end">{b.link[1]}</Button>
+              : <Button href={b.link[0]}>{b.link[1]}</Button>)}
             {!done && <Button type="primary" icon={<CheckOutlined />} onClick={() => finish(b.id)} className="sm:ml-auto">Xong khối này</Button>}
           </div>
         </div>
@@ -125,13 +135,15 @@ function Session({ i, ti }) {
         )}
       </Card>
 
+      {lesson && <LessonCard key={i} lesson={lesson} i={i} />}
+
       <Collapse
         items={items}
         activeKey={open}
         onChange={(k) => setOpen(k)}
         expandIconPlacement="end"
         size="large"
-        className="overflow-hidden bg-white"
+        className="overflow-hidden bg-white [&_.ant-collapse-title]:min-w-0"
       />
 
       {allDone && (

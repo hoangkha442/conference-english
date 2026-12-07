@@ -150,7 +150,8 @@ function Method() {
         <Example ex={{ type: 'card', front: 'Mô hình của chúng tôi vượt trội các phương pháp cơ sở (o…)', back: 'Our model outperforms the baseline methods.' }} />
         <ul className="mt-4 mb-0 space-y-1.5 pl-5">
           <Li>Mặt trước: câu tiếng Việt + gợi ý chữ đầu. Mặt sau: câu tiếng Anh dưới 15 từ.</Li>
-          <Li>Tối đa 8 thẻ mới/ngày. Ngập ngừng quá 3 giây → <i>Again</i>.</Li>
+          <Li>Mỗi buổi có sẵn file thẻ (nút <B>Tải thẻ Anki</B>). Trong Anki đặt <i>New cards/day = 10</i>: thẻ dư tự dời sang hôm sau.</Li>
+          <Li>Ngập ngừng quá 3 giây → <i>Again</i>.</Li>
           <Li>Nghỉ lâu, thẻ tồn nhiều: đặt 0 thẻ mới trong 2–3 ngày.</Li>
         </ul>
       </Card>

@@ -24,7 +24,7 @@ export const BLOCKS = {
   log: {
     name: 'Ghi sổ & tạo thẻ', min: 5,
     example: { type: 'fix', bad: 'The model use two encoders.', good: 'The model uses two encoders.', note: 'Quên -s ngôi thứ ba' },
-    steps: ['Ghi 2–3 lỗi vào So_hoc/Loi_hay_gap.md (câu sai → câu đúng).', 'Tạo tối đa 8 thẻ Anki mới từ cụm hay và câu đã sửa.'],
+    steps: ['Ghi 2–3 lỗi vào So_hoc/Loi_hay_gap.md (câu sai → câu đúng).', 'Bấm "Tải thẻ Anki" ở mục Học hôm nay → mở Anki → File → Import. Thêm 1–2 câu bạn tự sửa được.'],
   },
 
   anki3: {

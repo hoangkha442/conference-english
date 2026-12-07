@@ -174,7 +174,7 @@ export const WEEKS = [
 
 export const PREP = [
   'Cài Anki (máy tính) + AnkiDroid/AnkiMobile, tạo tài khoản AnkiWeb để đồng bộ',
-  'Tạo deck "Conference English", nhập D:\\Learning\\Anki\\The_mau_import.txt',
+  'Tạo deck "Conference English" → Options: New cards/day = 10, Maximum reviews/day = 200, bật FSRS. Không cần nhập file mẫu: mỗi buổi đã có nút "Tải thẻ Anki"',
   'Điền Bai_bao_cao/Abstract.md và Thuat_ngu_chuyen_nganh.md (20 thuật ngữ)',
   'Chuẩn bị app ghi âm + công cụ chuyển giọng nói thành chữ (Google Docs voice typing / Word Dictate)',
   'Ghi âm baseline 2 phút "Giới thiệu bản thân và nghiên cứu", không chuẩn bị → Ghi_am/00_Baseline',

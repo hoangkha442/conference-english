@@ -65,7 +65,7 @@ const hint = (en) => {
   const w = en.split(/\s+/).filter((x) => /\w/.test(x));
   return w.length <= 3 ? w.map((x) => x[0] + '…').join(' ') : `${w[0]} ${w.slice(1, 3).map((x) => x[0] + '…').join(' ')}`;
 };
-export const ankiText = (lesson) => ['#separator:tab', '#html:false', '#columns:Front;Back',
+export const ankiText = (lesson) => ['#separator:tab', '#html:false', '#deck:Conference English', '#columns:Front;Back',
   ...[...lesson.v, ...lesson.s].map(([en, vi]) => `${vi} (${hint(en)})\t${en}`.replace(/\n/g, ' '))].join('\n');
 
 const LISTEN_LINKS = [

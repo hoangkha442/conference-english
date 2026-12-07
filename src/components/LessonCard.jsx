@@ -64,7 +64,7 @@ export default function LessonCard({ lesson, i }) {
       </div>
       {!review && (
         <p className="mt-4 mb-0 text-[13px] text-ink-3">
-          Tải thẻ Anki → mở Anki → File → Import → chọn file vừa tải (deck “Conference English”). Chỗ [ngoặc vuông] thay bằng thông tin của bạn.
+          Tải thẻ Anki → mở Anki → File → Import → chọn file vừa tải → Import. Thẻ tự vào deck “Conference English”. Chỗ [ngoặc vuông] thay bằng thông tin của bạn.
         </p>
       )}
     </Card>

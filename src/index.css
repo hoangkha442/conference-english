@@ -1,0 +1,30 @@
+/* antd nằm giữa base (preflight) và utilities → class Tailwind luôn thắng style antd khi cần. */
+@layer theme, base, antd, components, utilities;
+@import "tailwindcss";
+
+/* Bảng màu dùng chung cho Tailwind — trùng giá trị với token antd trong theme.js */
+@theme {
+  --font-sans: "Be Vietnam Pro", -apple-system, "Segoe UI", Roboto, sans-serif;
+  --color-primary: #1677ff;
+  --color-primary-soft: #e6f4ff;
+  --color-primary-border: #91caff;
+  --color-success: #52c41a;
+  --color-success-soft: #f6ffed;
+  --color-success-border: #b7eb8f;
+  --color-warning: #fa8c16;
+  --color-warning-soft: #fff7e6;
+  --color-warning-border: #ffd591;
+  --color-danger: #ff4d4f;
+  --color-danger-soft: #fff2f0;
+  --color-danger-border: #ffccc7;
+  --color-page: #f5f7fa;
+  --color-line: #f0f0f0;
+  --color-ink: rgba(0, 0, 0, 0.88);
+  --color-ink-2: rgba(0, 0, 0, 0.65);
+  --color-ink-3: rgba(0, 0, 0, 0.45);
+}
+
+@layer base {
+  html { color-scheme: light; }
+  body { background: var(--color-page); color: var(--color-ink); -webkit-font-smoothing: antialiased; }
+}

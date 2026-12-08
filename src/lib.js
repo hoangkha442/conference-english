@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { START, WEEKS, PHASES } from './data.js';
 import { BLOCKS, PLANS } from './blocks.js';
 import { LESSONS } from './lessons.js';
+import { linesOf } from './talk.js';
 
 export const TOTAL = WEEKS.length * 7;
 export const DAY_FULL = ['Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy', 'Chủ nhật'];
@@ -43,11 +44,14 @@ export function parseGrammar(k3) {
 }
 
 /* ---------- từ vựng + câu mẫu của buổi ---------- */
-const pair = (x) => { const k = x.indexOf(' = '); return [x.slice(0, k), x.slice(k + 3)]; };
-const own = (wn, d) => { const e = LESSONS[wn]?.[d]; return e && !e.r ? e : null; };
-/** { kind: 'new' | 'review', title, v: [[en, vi]], s: [[en, vi]] } hoặc null */
+/** 'en = vi' → [en, vi, laCâuKịchBản] (câu kịch bản bắt đầu bằng '* ') */
+const pair = (x) => { const star = x.startsWith('* '); if (star) x = x.slice(2); const k = x.indexOf(' = '); return [x.slice(0, k), x.slice(k + 3), star]; };
+const own = (wn, d) => { const e = LESSONS[wn]?.[d]; return e && !e.r && !e.t ? e : null; };
+const range = (ws) => (ws.length > 2 && ws.every((w, k) => k === 0 || w === ws[k - 1] + 1) ? `${ws[0]}–${ws[ws.length - 1]}` : ws.join(' và '));
+/** { kind: 'new' | 'review' | 'talk', title, v: [[en, vi, star]], s: [[en, vi, star]] } hoặc null */
 export function lessonFor(i) {
   const wn = Math.floor(i / 7) + 1, d = i % 7, e = LESSONS[wn]?.[d];
+  if (e?.t) return { kind: 'talk', title: `Ôn kịch bản Phần ${range(e.t)}`, v: [], s: e.t.flatMap(linesOf).map(([en, vi]) => [en, vi, true]) };
   if (e && !e.r) return { kind: 'new', title: 'Học hôm nay', v: e.v.map(pair), s: e.s.map(pair) };
   if (e?.r) {
     const s = e.r.flatMap((w) => [0, 1, 2, 3, 4, 5].flatMap((x) => own(w, x)?.s || []));

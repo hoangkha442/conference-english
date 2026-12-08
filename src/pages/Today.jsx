@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { Alert, Button, Card, Checkbox, Collapse, Progress, Result, Tag } from 'antd';
-import { CheckOutlined, ClockCircleOutlined, ExportOutlined, FlagOutlined, LeftOutlined, RightOutlined } from '@ant-design/icons';
+import { CheckOutlined, ClockCircleOutlined, ExportOutlined, FlagOutlined, LeftOutlined, RightOutlined, SoundOutlined } from '@ant-design/icons';
 import { WEEKS, PREP } from '../data.js';
 import { useStore, setState } from '../store.js';
 import { TOTAL, DAY_FULL, dateOf, fmt, todayIdx, phaseOf, isTestDay, planFor, lessonFor, doneCount, go } from '../lib.js';
 import { Example, Label, CopyPrompt, TimerButton } from '../components/ui.jsx';
 import LessonCard from '../components/LessonCard.jsx';
+import { PARTS, partOfWeek, secUpTo, TOTAL_SEC, mmss } from '../talk.js';
 
 export default function Today({ i }) {
   const ti = todayIdx();
@@ -18,6 +19,37 @@ export default function Today({ i }) {
     </Card>
   );
   return <Session i={i} ti={ti} />;
+}
+
+/** Vị trí của buổi hôm nay trong bài nói: phần nào, đoạn nào. */
+function TalkStrip({ wn, d }) {
+  const p = partOfWeek(wn);
+  const box = (children) => (
+    <a href="#/bai-noi" className="mt-4 block rounded-lg border border-primary-border bg-primary-soft p-3 text-ink no-underline hover:border-primary hover:text-ink">{children}</a>
+  );
+  if (!p) return wn >= 9 ? box(
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px]">
+      <SoundOutlined className="text-primary" />
+      <span><b className="font-semibold">Bài nói đã đủ 8 phần</b> · khoảng {Math.round(TOTAL_SEC / 60)} phút</span>
+      <span className="text-primary sm:ml-auto">Mở kịch bản →</span>
+    </div>,
+  ) : null;
+  return box(
+    <>
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px]">
+        <span className="font-semibold text-primary">Bài nói · Phần {p.n}/8</span>
+        <span className="font-medium">{p.title} (slide {p.slides})</span>
+        <span className="text-primary sm:ml-auto">Xem cả bài →</span>
+      </div>
+      <div className="mt-2 grid grid-cols-5 gap-1">
+        {p.days.map((t, k) => <div key={k} title={t} className={`h-1.5 rounded-full ${k < d || d >= 5 ? 'bg-primary' : k === d ? 'bg-warning' : 'bg-white'}`} />)}
+      </div>
+      <div className="mt-1.5 text-[13px] text-ink-2">
+        {d < 5 ? <>Hôm nay: <b className="font-medium text-ink">Đoạn {d + 1} – {p.days[d]}</b></> : d === 5 ? <>Hôm nay: nói liền cả Phần {p.n}</> : <>Kiểm tra: từ đầu bài đến hết Phần {p.n} (~{mmss(secUpTo(p.n))})</>}
+        {p.n < 8 && d === 4 && <> · câu cuối nối sang Phần {p.n + 1}: {PARTS[p.n].title}</>}
+      </div>
+    </>,
+  );
 }
 
 function Session({ i, ti }) {
@@ -129,13 +161,15 @@ function Session({ i, ti }) {
           <Progress percent={Math.round((nDone / blocks.length) * 100)} status={allDone ? 'success' : 'normal'} format={() => `${nDone}/${blocks.length}`} />
           <div className="flex justify-between text-[13px] text-ink-3"><span>khối đã xong</span><span>Buổi {i + 1}/{TOTAL}</span></div>
         </div>
+        <TalkStrip wn={wn} d={d} />
         {week.note && <Alert className="mt-4" type="info" showIcon title={week.note} />}
         {!isToday && ti >= 0 && ti < TOTAL && (
           <div className="mt-4 text-center"><Button type="link" onClick={() => go('')}>Về buổi hôm nay</Button></div>
         )}
       </Card>
 
-      {lesson && <LessonCard key={i} lesson={lesson} i={i} />}
+      {lesson && <LessonCard key={i} lesson={lesson} i={i}
+        note={lesson.kind === 'new' && partOfWeek(wn) && d < 5 ? `Phần ${wn} · Đoạn ${d + 1}: ${partOfWeek(wn).days[d]}. Học câu ★ trước: nghe, đọc to 2 lần, rồi Tự kiểm tra.` : null} />}
 
       <Collapse
         items={items}

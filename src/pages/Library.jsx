@@ -3,12 +3,12 @@ import { Alert, Card, Input, Segmented, Table, Tabs, Tag } from 'antd';
 import { SoundOutlined } from '@ant-design/icons';
 import { GRAMMAR, VOCAB, ERRORS, PROMPTS, DAYS } from '../data.js';
 import { LESSONS } from '../lessons.js';
-import { canSpeak, speak } from '../components/LessonCard.jsx';
+import { canSpeak, speak } from '../speech.js';
 import { go } from '../lib.js';
 import { PageHead, Example, FixPair, CopyPrompt } from '../components/ui.jsx';
 
 const TABS = [['phuong-phap', 'Phương pháp'], ['ngu-phap', 'Ngữ pháp'], ['tu-vung', 'Từ vựng'], ['loi-sai', 'Lỗi hay gặp'], ['prompt', 'Prompt AI']];
-const USED = ['Khối 4 mỗi ngày (tuần 1–9)', 'Khối 3, tuần 10–14', 'Tuần 13', 'Tuần 16, chế độ giọng nói'];
+const USED = ['Khối 4 mỗi ngày (tuần 1–9)', 'Tuần 10–11, khi câu kịch bản còn dài', 'Tuần 12', 'Tuần 15–16, chế độ giọng nói'];
 
 export default function Library({ tab }) {
   if (!TABS.some(([k]) => k === tab)) tab = 'phuong-phap';
@@ -37,11 +37,11 @@ function Grammar() {
 }
 
 /** Toàn bộ từ/cụm và câu mẫu mới trong lộ trình (bỏ qua các buổi ôn). */
-const BANK = Object.entries(LESSONS).flatMap(([w, days]) => days.flatMap((d, k) => (d && !d.r ? [
+const BANK = Object.entries(LESSONS).flatMap(([w, days]) => days.flatMap((d, k) => (d?.v ? [
   ...d.v.map((x, n) => ({ key: `${w}-${k}-v${n}`, kind: 'v', week: +w, day: k, ...split(x) })),
   ...d.s.map((x, n) => ({ key: `${w}-${k}-s${n}`, kind: 's', week: +w, day: k, ...split(x) })),
 ] : [])));
-function split(x) { const i = x.indexOf(' = '); return { en: x.slice(0, i), vi: x.slice(i + 3) }; }
+function split(x) { x = x.replace(/^\* /, ''); const i = x.indexOf(' = '); return { en: x.slice(0, i), vi: x.slice(i + 3) }; }
 
 function Vocab() {
   const [kind, setKind] = useState('v');
@@ -114,10 +114,10 @@ const Fix = ({ children }) => <b className="font-semibold text-success">{childre
 
 const COMPARE = [
   ['Drill ngữ pháp', 'Không viết; nhìn mẫu câu rồi nói luôn', 'Chép 1–2 câu hay vào Anki'],
-  ['Bài nói hằng ngày (tuần 1–9)', '3–5 từ khóa + 1–2 mẫu câu của ngày', 'Bản sửa, đọc to, nói lại'],
-  ['Script bài báo cáo (tuần 10–14)', 'Viết đầy đủ từng câu', 'Rút dần: script → từ khóa → chỉ slide'],
+  ['Đoạn bài nói hằng ngày (tuần 1–8)', 'Có sẵn câu ★ trong kịch bản; thay [ngoặc vuông] bằng thông tin của bạn', 'Bản sửa, đọc to, nói lại'],
+  ['Bỏ script (tuần 10–11)', 'Kịch bản đã có ở trang Bài nói', 'Rút dần: kịch bản → từ khóa → chỉ slide'],
   ['Hỏi đáp', 'Chỉ ghi ý theo A–R–E', 'Ghi lại ý trả lời tốt nhất'],
-  ['Mở bài + kết luận (tuần 17)', 'Viết đầy đủ và học thuộc', '—'],
+  ['Câu đầu Phần 1 + Phần 8 (tuần 13)', 'Học thuộc nguyên văn', '—'],
 ];
 
 function Method() {
@@ -197,7 +197,7 @@ function Method() {
           <Li><B>Chỉ có 20 phút:</B> Anki 10′ + nói đề của ngày 1 lần có ghi âm 10′.</Li>
           <Li><B>Lỡ 1 buổi:</B> bỏ qua, học tiếp theo lịch.</Li>
           <Li><B>Lỡ 2–3 buổi:</B> học bù điểm ngữ pháp vào Chủ nhật.</Li>
-          <Li><B>Lỡ cả tuần:</B> làm lại tuần đó, bỏ tuần 9 hoặc gộp tuần 11–12. Không cắt giai đoạn 3 và 4.</Li>
+          <Li><B>Lỡ cả tuần ở tuần 1–8:</B> vẫn học phần của tuần đó trước (bài nói phải đủ 8 phần), rồi rút bớt tuần 9 hoặc tuần 16.</Li>
           <Li>Quy tắc duy nhất: <B>không bỏ quá 2 ngày liên tiếp.</B></Li>
         </ul>
       </Card>

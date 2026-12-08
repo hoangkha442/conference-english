@@ -39,13 +39,13 @@ export const BLOCKS = {
   },
   vocab3: {
     name: 'Từ vựng & câu mẫu', min: 10,
-    example: { type: 'flow', items: [['Nghe + đọc theo', 'overview – at a high level – the core idea'], ['Tự kiểm tra', '"Ở mức tổng quát, ý tưởng cốt lõi rất đơn giản." → At a high level, the core idea is very simple.'], ['Đưa vào script', 'Thay một câu trong slide hôm nay bằng câu mẫu vừa học.']] },
-    steps: ['Ở thẻ "Học hôm nay": bấm loa, đọc to theo từng từ và câu.', 'Chuyển sang "Tự kiểm tra", nói hết các câu tiếng Anh.', 'Chọn 2–3 câu mẫu đưa thẳng vào script hôm nay.'],
+    example: { type: 'flow', items: [['Nghe + đọc theo', 'overview – at a high level – the core idea'], ['Tự kiểm tra', '"Ở mức tổng quát, ý tưởng cốt lõi rất đơn giản." → At a high level, the core idea is very simple.'], ['Dùng ngay', 'Dùng câu vừa học khi trả lời câu hỏi hôm nay.']] },
+    steps: ['Ở thẻ "Học hôm nay": bấm loa, đọc to theo từng từ và câu.', 'Chuyển sang "Tự kiểm tra", nói hết các câu tiếng Anh.', 'Ngày ôn kịch bản: nói cả đoạn ở chế độ Tự kiểm tra, sai câu nào đọc lại câu đó 3 lần.'],
   },
   script: {
-    name: 'Viết / sửa script', min: 10, taskLabel: 'Việc viết hôm nay', prompt: 1,
-    example: { type: 'flow', items: [['Trước (viết kiểu bài báo)', 'In this paper, we propose a novel framework which effectively integrates acoustic and textual representations in order to enhance robustness.'], ['Sau (văn nói)', 'We propose a new framework. It combines audio and text. The goal is simple: make the model more robust.']] },
-    steps: ['Làm việc viết của ngày (ô bên trên).', 'Câu dưới 20 từ, mỗi câu một ý, dùng "we".', 'Dán vào AI với prompt viết lại cho văn nói, rồi cắt câu còn dài.'],
+    name: 'Chuẩn bị: slide, từ khóa, câu hỏi', min: 10, taskLabel: 'Việc hôm nay', prompt: 1,
+    example: { type: 'flow', items: [['Câu kịch bản', 'Our design has two switches, which gives four variants.'], ['Từ khóa trên giấy', 'two switches → four variants'], ['Trên slide', 'Bảng 2×2: WM · WM+KD · WM+PV · WM+PV+KD']] },
+    steps: ['Làm việc của ngày (ô bên trên). Kịch bản có sẵn ở trang Bài nói.', 'Mỗi slide tối đa 3–5 từ khóa, không chép cả câu lên slide.', 'Câu nào nói hay vấp: dán vào AI với prompt viết lại cho văn nói, rồi cập nhật.'],
   },
   practice: {
     name: 'Luyện nói', min: 20, taskLabel: 'Phần luyện hôm nay',

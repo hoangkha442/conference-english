@@ -2,27 +2,17 @@ import { useState } from 'react';
 import { Button, Card, Segmented, Tag } from 'antd';
 import { DownloadOutlined, EyeOutlined, SoundOutlined } from '@ant-design/icons';
 import { ankiText } from '../lib.js';
-
-/** Đọc tiếng Anh bằng giọng có sẵn của trình duyệt (bỏ phần trong ngoặc tròn, vd "(0.527)"). */
-export const canSpeak = typeof window !== 'undefined' && 'speechSynthesis' in window;
-export function speak(text) {
-  const synth = window.speechSynthesis;
-  synth.cancel();
-  const u = new SpeechSynthesisUtterance(text.replace(/\s*\([^)]*\)/g, '').replace(/[…]/g, ''));
-  u.lang = 'en-US';
-  u.rate = 0.9;
-  const v = synth.getVoices().find((x) => x.lang === 'en-US') || synth.getVoices().find((x) => x.lang.startsWith('en'));
-  if (v) u.voice = v;
-  synth.speak(u);
-}
+import { canSpeak, speak } from '../speech.js';
+export { canSpeak, speak };
 
 /** Từ vựng + câu mẫu của buổi. Chế độ "Tự kiểm tra": hiện tiếng Việt, che tiếng Anh, bấm để mở. */
-export default function LessonCard({ lesson, i }) {
-  const review = lesson.kind === 'review';
+export default function LessonCard({ lesson, i, note }) {
+  const review = lesson.kind !== 'new';
   const [test, setTest] = useState(review);
   const [open, setOpen] = useState(() => new Set());
   const reveal = (k) => setOpen((s) => new Set(s).add(k));
 
+  const stars = lesson.s.filter((x) => x[2]), others = lesson.s.filter((x) => !x[2]);
   const download = () => {
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([ankiText(lesson)], { type: 'text/plain;charset=utf-8' }));
@@ -30,7 +20,7 @@ export default function LessonCard({ lesson, i }) {
     a.click();
   };
 
-  const Item = ({ k, en, vi, big }) => {
+  const Item = ({ k, en, vi, big, star }) => {
     const hidden = test && !open.has(k);
     const enNode = hidden ? (
       <button type="button" onClick={() => reveal(k)} className="group flex w-full cursor-pointer items-center gap-2 rounded-md border border-dashed border-primary-border bg-primary-soft px-2.5 py-1 text-left text-[13px] text-primary">
@@ -43,7 +33,7 @@ export default function LessonCard({ lesson, i }) {
             <SoundOutlined />
           </button>
         )}
-        <span className={`text-ink ${big ? 'font-medium' : 'font-semibold'}`}>{en}</span>
+        <span className={`text-ink ${big ? 'font-medium' : 'font-semibold'}`}>{star && lesson.kind === 'new' && <span className="mr-1 text-warning">★</span>}{en}</span>
       </span>
     );
     return (
@@ -53,22 +43,23 @@ export default function LessonCard({ lesson, i }) {
     );
   };
 
-  const Section = ({ title, items, prefix, big }) => items.length > 0 && (
+  const Section = ({ title, items, prefix, big, extra }) => items.length > 0 && (
     <div>
-      <div className="mb-1 flex items-center gap-2">
+      <div className="mb-1 flex flex-wrap items-center gap-2">
         <span className="text-xs font-semibold uppercase tracking-wide text-ink-3">{title}</span>
         <Tag className="m-0" variant="filled">{items.length}</Tag>
+        {extra}
       </div>
       <ul className="m-0 list-none p-0">
-        {items.map(([en, vi], n) => <Item key={prefix + n} k={prefix + n} en={en} vi={vi} big={big} />)}
+        {items.map(([en, vi, star], n) => <Item key={prefix + n} k={prefix + n} en={en} vi={vi} big={big} star={star} />)}
       </ul>
     </div>
   );
 
   return (
     <Card
-      title={<div className="py-1"><div>{lesson.title}</div><div className="whitespace-normal text-[13px] font-normal text-ink-3">{review ? 'Che tiếng Anh, nhìn tiếng Việt, tự nói lại' : 'Bấm loa nghe, đọc to theo 2 lần, rồi chuyển sang Tự kiểm tra'}</div></div>}
-      className={review ? 'border-l-[3px] border-l-warning' : 'border-l-[3px] border-l-primary'}
+      title={<div className="py-1"><div>{lesson.title}</div><div className="whitespace-normal text-[13px] font-normal text-ink-3">{note || (review ? 'Che tiếng Anh, nhìn tiếng Việt, tự nói lại' : 'Bấm loa nghe, đọc to theo 2 lần, rồi chuyển sang Tự kiểm tra')}</div></div>}
+      className={lesson.kind === 'review' ? 'border-l-[3px] border-l-warning' : 'border-l-[3px] border-l-primary'}
     >
       <div className="mb-4 flex flex-wrap items-center gap-2">
       <Segmented
@@ -82,7 +73,14 @@ export default function LessonCard({ lesson, i }) {
       </div>
       <div className="space-y-5">
         <Section title="Từ & cụm từ" items={lesson.v} prefix="v" />
-        <Section title="Câu mẫu" items={lesson.s} prefix="s" big />
+        {lesson.kind === 'new' ? <>
+          <Section title="★ Đoạn bài nói hôm nay" items={stars} prefix="k" big
+            extra={canSpeak && <Button size="small" type="link" className="px-1" onClick={() => speak(stars.map(([en]) => en))}>Nghe cả đoạn</Button>} />
+          <Section title="Câu mẫu luyện thêm" items={others} prefix="s" big />
+        </> : (
+          <Section title={lesson.kind === 'talk' ? 'Kịch bản' : 'Câu mẫu'} items={lesson.s} prefix="s" big
+            extra={lesson.kind === 'talk' && canSpeak && <Button size="small" type="link" className="px-1" onClick={() => speak(lesson.s.map(([en]) => en))}>Nghe cả bài</Button>} />
+        )}
       </div>
       {!review && (
         <p className="mt-4 mb-0 text-[13px] text-ink-3">

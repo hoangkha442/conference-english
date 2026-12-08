@@ -1,15 +1,17 @@
 import { useEffect } from 'react';
 import { Layout, Menu } from 'antd';
-import { BookOutlined, CompassOutlined, HomeOutlined, LineChartOutlined } from '@ant-design/icons';
+import { BookOutlined, CompassOutlined, HomeOutlined, LineChartOutlined, SoundOutlined } from '@ant-design/icons';
 import { DOC_URL } from './data.js';
 import { useRoute, go, todayIdx } from './lib.js';
 import Today from './pages/Today.jsx';
 import Roadmap from './pages/Roadmap.jsx';
 import Progress from './pages/Progress.jsx';
 import Library from './pages/Library.jsx';
+import Talk from './pages/Talk.jsx';
 
 const NAV = [
   { key: '', label: 'Hôm nay', icon: <HomeOutlined /> },
+  { key: 'bai-noi', label: 'Bài nói', icon: <SoundOutlined /> },
   { key: 'lo-trinh', label: 'Lộ trình', icon: <CompassOutlined /> },
   { key: 'tien-do', label: 'Tiến độ', icon: <LineChartOutlined /> },
   { key: 'thu-vien', label: 'Thư viện', icon: <BookOutlined /> },
@@ -24,6 +26,7 @@ export default function App() {
   const navKey = a === 'ngay' ? '' : a;
   let page;
   if (a === 'ngay') { const i = parseInt(b, 10) || 0; page = <Today key={i} i={i} />; }
+  else if (a === 'bai-noi') page = <Talk />;
   else if (a === 'lo-trinh') page = <Roadmap />;
   else if (a === 'tien-do') page = <Progress />;
   else if (a === 'thu-vien') page = <Library tab={b} />;
@@ -56,7 +59,7 @@ export default function App() {
       </Layout.Content>
 
       {/* thanh điều hướng dưới cho điện thoại */}
-      <nav className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-4 border-t border-line bg-white pb-[env(safe-area-inset-bottom)] md:hidden" aria-label="Điều hướng chính">
+      <nav className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-5 border-t border-line bg-white pb-[env(safe-area-inset-bottom)] md:hidden" aria-label="Điều hướng chính">
         {NAV.map((n) => {
           const on = n.key === navKey;
           return (

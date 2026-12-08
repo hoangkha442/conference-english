@@ -7,14 +7,14 @@ export const BLOCKS = {
     steps: ['Mở deck "Conference English", ôn hết thẻ đến hạn.', 'Nhìn mặt tiếng Việt, NÓI TO cả câu tiếng Anh trước khi lật.', 'Ngập ngừng quá 3 giây hoặc sai ngữ pháp → bấm Again.'],
   },
   listen: {
-    name: 'Nghe có chủ đích', min: 15, taskLabel: 'Nguồn nghe',
+    name: 'Nghe có chủ đích', min: 10, taskLabel: 'Nguồn nghe',
     example: { type: 'flow', items: [['Nghe thấy', '"…little attention has been paid to noisy data…"'], ['Chép vào sổ', 'little attention has been paid to'], ['Câu của bạn', 'Little attention has been paid to missing modalities.']] },
-    steps: ['Lượt 1 – không phụ đề: nói lại ý chính bằng 1–2 câu tiếng Anh.', 'Lượt 2 – có phụ đề: dừng ở câu hay, chép 3–5 cụm vào Cum_tu_moi.md.', 'Lượt 3 – shadowing 1 phút: nói đè theo người nói, bắt chước nhịp và chỗ ngắt.'],
+    steps: ['Lượt 1 – không phụ đề: nói lại ý chính bằng 1–2 câu tiếng Anh.', 'Lượt 2 – có phụ đề: chép 2–3 cụm dùng được cho bài của bạn.', 'Shadowing 1 phút: nói đè theo người nói, bắt chước nhịp và chỗ ngắt.'],
   },
   grammar: {
-    name: 'Ngữ pháp & mẫu câu', min: 15, taskLabel: 'Điểm ngữ pháp hôm nay',
+    name: 'Từ vựng & câu mẫu', min: 20, taskLabel: 'Ngữ pháp đi kèm',
     example: { type: 'list', items: ['We collected 5,000 samples.', 'Several studies have addressed this problem.', 'Our method is more robust than the baseline.'] },
-    steps: ['Đọc to các câu ví dụ ở trên 2 lần.', 'Tự đặt 8–10 câu cùng cấu trúc về nghiên cứu của bạn. Nói to, không viết trước.', 'Chọn 1–2 câu hay nhất để làm thẻ Anki ở khối 5.'],
+    steps: ['5 phút – ở thẻ "Học hôm nay": bấm loa nghe từng từ và câu, đọc to theo 2 lần.', '5 phút – chuyển sang "Tự kiểm tra": nhìn tiếng Việt, nói tiếng Anh rồi mới mở. Sai thì đọc lại 3 lần.', '8 phút – đặt 5 câu mới về bài báo của bạn, mỗi câu dùng 1–2 từ hôm nay và cấu trúc ngữ pháp ở trên. Nói to, không viết trước.', '2 phút – đọc liền 5 câu mẫu như đang thuyết trình.'],
   },
   speak: {
     name: 'Nói ghi âm 4/3/2', min: 15, taskLabel: 'Đề nói hôm nay', prompt: 0,
@@ -24,26 +24,31 @@ export const BLOCKS = {
   log: {
     name: 'Ghi sổ & tạo thẻ', min: 5,
     example: { type: 'fix', bad: 'The model use two encoders.', good: 'The model uses two encoders.', note: 'Quên -s ngôi thứ ba' },
-    steps: ['Ghi 2–3 lỗi vào So_hoc/Loi_hay_gap.md (câu sai → câu đúng).', 'Bấm "Tải thẻ Anki" ở mục Học hôm nay → mở Anki → File → Import. Thêm 1–2 câu bạn tự sửa được.'],
+    steps: ['Bấm "Tải thẻ Anki" ở thẻ Học hôm nay → mở Anki → File → Import (khoảng 15 thẻ).', 'Ghi 2–3 lỗi vào So_hoc/Loi_hay_gap.md (câu sai → câu đúng), thêm 1–2 câu tự sửa vào Anki.'],
   },
 
   anki3: {
     name: 'Ôn Anki', min: 10,
     example: { type: 'card', front: 'Đóng góp của chúng tôi gồm ba điểm (Our c…)', back: 'Our contributions are threefold.' },
-    steps: ['Ôn thẻ đến hạn, nói to cả câu.', 'Thẻ mới lấy từ chính script của bạn.'],
+    steps: ['Ôn thẻ đến hạn, nói to cả câu.', 'Thẻ mới: nhập file của buổi + vài câu từ chính script của bạn.'],
   },
   listen3: {
     name: 'Nghe + shadowing', min: 5, taskLabel: 'Nguồn nghe',
     example: { type: 'flow', items: [['Câu chuyển ý nghe được', '"With that in mind, let\'s look at the results."'], ['Dùng cho slide của bạn', 'With that in mind, let\'s look at our experiments.']] },
     steps: ['Chọn 1 đoạn 2–3 phút, nói đè theo người nói.', 'Chép 1–2 câu chuyển ý hay để dùng trong script.'],
   },
+  vocab3: {
+    name: 'Từ vựng & câu mẫu', min: 10,
+    example: { type: 'flow', items: [['Nghe + đọc theo', 'overview – at a high level – the core idea'], ['Tự kiểm tra', '"Ở mức tổng quát, ý tưởng cốt lõi rất đơn giản." → At a high level, the core idea is very simple.'], ['Đưa vào script', 'Thay một câu trong slide hôm nay bằng câu mẫu vừa học.']] },
+    steps: ['Ở thẻ "Học hôm nay": bấm loa, đọc to theo từng từ và câu.', 'Chuyển sang "Tự kiểm tra", nói hết các câu tiếng Anh.', 'Chọn 2–3 câu mẫu đưa thẳng vào script hôm nay.'],
+  },
   script: {
-    name: 'Viết / sửa script', min: 15, taskLabel: 'Việc viết hôm nay', prompt: 1,
+    name: 'Viết / sửa script', min: 10, taskLabel: 'Việc viết hôm nay', prompt: 1,
     example: { type: 'flow', items: [['Trước (viết kiểu bài báo)', 'In this paper, we propose a novel framework which effectively integrates acoustic and textual representations in order to enhance robustness.'], ['Sau (văn nói)', 'We propose a new framework. It combines audio and text. The goal is simple: make the model more robust.']] },
     steps: ['Làm việc viết của ngày (ô bên trên).', 'Câu dưới 20 từ, mỗi câu một ý, dùng "we".', 'Dán vào AI với prompt viết lại cho văn nói, rồi cắt câu còn dài.'],
   },
   practice: {
-    name: 'Luyện nói', min: 25, taskLabel: 'Phần luyện hôm nay',
+    name: 'Luyện nói', min: 20, taskLabel: 'Phần luyện hôm nay',
     example: { type: 'flow', items: [['Script', 'We propose a new framework. It combines audio and text…'], ['Từ khóa', 'new framework – audio + text – robust'], ['Chỉ nhìn slide', 'Nói lại đủ ý, không cần đúng từng chữ.']] },
     steps: ['Nói phần của ngày ít nhất 3 lần.', 'Mỗi lần nhìn ít hơn: script → từ khóa → chỉ slide.', 'Ghi âm lần cuối và bấm giờ.'],
   },
@@ -94,8 +99,8 @@ export const BLOCKS = {
 };
 
 export const PLANS = {
-  a: ['anki', 'listen', 'grammar', 'speak', 'log'],
-  b: ['anki3', 'listen3', 'script', 'practice', 'log3'],
+  a: ['anki', 'grammar', 'listen', 'speak', 'log'],
+  b: ['anki3', 'vocab3', 'listen3', 'script', 'practice', 'log3'],
   sun: ['anki', 'sunReview', 'sunTest', 'sunScore', 'sunPreview'],
   p4: ['anki4', 'rehearse', 'log4'],
 };

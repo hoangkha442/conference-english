@@ -1,7 +1,20 @@
 import { useState } from 'react';
 import { Button, Card, Segmented, Tag } from 'antd';
-import { DownloadOutlined, EyeOutlined } from '@ant-design/icons';
+import { DownloadOutlined, EyeOutlined, SoundOutlined } from '@ant-design/icons';
 import { ankiText } from '../lib.js';
+
+/** Đọc tiếng Anh bằng giọng có sẵn của trình duyệt (bỏ phần trong ngoặc tròn, vd "(0.527)"). */
+export const canSpeak = typeof window !== 'undefined' && 'speechSynthesis' in window;
+export function speak(text) {
+  const synth = window.speechSynthesis;
+  synth.cancel();
+  const u = new SpeechSynthesisUtterance(text.replace(/\s*\([^)]*\)/g, '').replace(/[…]/g, ''));
+  u.lang = 'en-US';
+  u.rate = 0.9;
+  const v = synth.getVoices().find((x) => x.lang === 'en-US') || synth.getVoices().find((x) => x.lang.startsWith('en'));
+  if (v) u.voice = v;
+  synth.speak(u);
+}
 
 /** Từ vựng + câu mẫu của buổi. Chế độ "Tự kiểm tra": hiện tiếng Việt, che tiếng Anh, bấm để mở. */
 export default function LessonCard({ lesson, i }) {
@@ -23,7 +36,16 @@ export default function LessonCard({ lesson, i }) {
       <button type="button" onClick={() => reveal(k)} className="group flex w-full cursor-pointer items-center gap-2 rounded-md border border-dashed border-primary-border bg-primary-soft px-2.5 py-1 text-left text-[13px] text-primary">
         <EyeOutlined /> Nói to tiếng Anh, rồi bấm để xem
       </button>
-    ) : <span className={`text-ink ${big ? 'font-medium' : 'font-semibold'}`}>{en}</span>;
+    ) : (
+      <span className="flex items-start gap-1.5">
+        {canSpeak && (
+          <button type="button" aria-label="Nghe phát âm" onClick={() => speak(en)} className="mt-0.5 shrink-0 cursor-pointer rounded border-0 bg-transparent p-0.5 text-ink-3 hover:bg-primary-soft hover:text-primary">
+            <SoundOutlined />
+          </button>
+        )}
+        <span className={`text-ink ${big ? 'font-medium' : 'font-semibold'}`}>{en}</span>
+      </span>
+    );
     return (
       <li className={`grid gap-1 border-b border-line py-2.5 last:border-b-0 ${big ? '' : 'sm:grid-cols-2 sm:gap-6'}`}>
         {test ? <><span className="text-ink-2">{vi}</span>{enNode}</> : <>{enNode}<span className="text-ink-2">{vi}</span></>}
@@ -45,7 +67,7 @@ export default function LessonCard({ lesson, i }) {
 
   return (
     <Card
-      title={<div className="py-1"><div>{lesson.title}</div><div className="text-[13px] font-normal text-ink-3">{review ? 'Che tiếng Anh, nhìn tiếng Việt, tự nói lại' : 'Đọc to 2 lần, rồi chuyển sang Tự kiểm tra'}</div></div>}
+      title={<div className="py-1"><div>{lesson.title}</div><div className="whitespace-normal text-[13px] font-normal text-ink-3">{review ? 'Che tiếng Anh, nhìn tiếng Việt, tự nói lại' : 'Bấm loa nghe, đọc to theo 2 lần, rồi chuyển sang Tự kiểm tra'}</div></div>}
       className={review ? 'border-l-[3px] border-l-warning' : 'border-l-[3px] border-l-primary'}
     >
       <div className="mb-4 flex flex-wrap items-center gap-2">

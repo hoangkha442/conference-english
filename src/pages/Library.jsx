@@ -1,5 +1,9 @@
-import { Alert, Card, Table, Tabs, Tag } from 'antd';
-import { GRAMMAR, VOCAB, ERRORS, PROMPTS } from '../data.js';
+import { useMemo, useState } from 'react';
+import { Alert, Card, Input, Segmented, Table, Tabs, Tag } from 'antd';
+import { SoundOutlined } from '@ant-design/icons';
+import { GRAMMAR, VOCAB, ERRORS, PROMPTS, DAYS } from '../data.js';
+import { LESSONS } from '../lessons.js';
+import { canSpeak, speak } from '../components/LessonCard.jsx';
 import { go } from '../lib.js';
 import { PageHead, Example, FixPair, CopyPrompt } from '../components/ui.jsx';
 
@@ -32,15 +36,47 @@ function Grammar() {
   );
 }
 
+/** Toàn bộ từ/cụm và câu mẫu mới trong lộ trình (bỏ qua các buổi ôn). */
+const BANK = Object.entries(LESSONS).flatMap(([w, days]) => days.flatMap((d, k) => (d && !d.r ? [
+  ...d.v.map((x, n) => ({ key: `${w}-${k}-v${n}`, kind: 'v', week: +w, day: k, ...split(x) })),
+  ...d.s.map((x, n) => ({ key: `${w}-${k}-s${n}`, kind: 's', week: +w, day: k, ...split(x) })),
+] : [])));
+function split(x) { const i = x.indexOf(' = '); return { en: x.slice(0, i), vi: x.slice(i + 3) }; }
+
 function Vocab() {
+  const [kind, setKind] = useState('v');
+  const [q, setQ] = useState('');
+  const rows = useMemo(() => {
+    const t = q.trim().toLowerCase();
+    return BANK.filter((r) => r.kind === kind && (!t || r.en.toLowerCase().includes(t) || r.vi.toLowerCase().includes(t)));
+  }, [kind, q]);
+  const nV = BANK.filter((r) => r.kind === 'v').length, nS = BANK.length - nV;
+  const columns = [
+    { title: 'Buổi', key: 'when', width: 104, responsive: ['sm'], render: (_, r) => <span className="whitespace-nowrap text-[13px] text-ink-3">Tuần {r.week} · {DAYS[r.day]}</span> },
+    { title: 'Tiếng Anh', dataIndex: 'en', render: (en, r) => (
+      <span className="flex items-start gap-1.5">
+        {canSpeak && <button type="button" aria-label="Nghe phát âm" onClick={() => speak(en)} className="mt-0.5 shrink-0 cursor-pointer rounded border-0 bg-transparent p-0.5 text-ink-3 hover:bg-primary-soft hover:text-primary"><SoundOutlined /></button>}
+        <span><span className="font-medium text-ink">{en}</span><span className="block text-ink-2 sm:hidden">{r.vi}</span><span className="block text-xs text-ink-3 sm:hidden">Tuần {r.week} · {DAYS[r.day]}</span></span>
+      </span>
+    ) },
+    { title: 'Tiếng Việt', dataIndex: 'vi', responsive: ['sm'], render: (vi) => <span className="text-ink-2">{vi}</span> },
+  ];
   return (
     <div className="space-y-3">
+      <Card size="small" title="Kho từ vựng theo bài báo của bạn" extra={<span className="text-[13px] text-ink-3">{nV} từ/cụm · {nS} câu</span>}>
+        <div className="mb-3 flex flex-wrap gap-2">
+          <Segmented value={kind} onChange={setKind} options={[{ label: 'Từ & cụm từ', value: 'v' }, { label: 'Câu mẫu', value: 's' }]} />
+          <Input.Search allowClear placeholder="Tìm: distillation, MAE, tỉ lệ thiếu…" value={q} onChange={(e) => setQ(e.target.value)} className="w-full sm:w-72" />
+        </div>
+        <Table size="small" rowKey="key" columns={columns} dataSource={rows} pagination={{ pageSize: 20, showSizeChanger: false, size: 'small' }} />
+      </Card>
+      <div className="pt-2 text-xs font-semibold uppercase tracking-wide text-ink-3">Cụm học thuật dùng chung</div>
       {VOCAB.map(([g, list]) => (
         <Card key={g} size="small" title={g}>
           <div className="flex flex-wrap gap-1.5">{list.split(', ').map((p) => <Tag key={p} className="m-0 py-0.5 text-[13px]">{p}</Tag>)}</div>
         </Card>
       ))}
-      <Alert type="info" showIcon title="Thuật ngữ riêng của bạn" description="Điền 20 thuật ngữ vào D:\Learning\Bai_bao_cao\Thuat_ngu_chuyen_nganh.md và kiểm tra cách đọc trên YouGlish." />
+      <Alert type="info" showIcon title="Cách đọc thuật ngữ" description="Bấm loa để nghe. Thuật ngữ khó (distillation, correlation, modality…) kiểm tra thêm trên YouGlish để nghe người thật nói." />
     </div>
   );
 }
@@ -150,7 +186,7 @@ function Method() {
         <Example ex={{ type: 'card', front: 'Mô hình của chúng tôi vượt trội các phương pháp cơ sở (o…)', back: 'Our model outperforms the baseline methods.' }} />
         <ul className="mt-4 mb-0 space-y-1.5 pl-5">
           <Li>Mặt trước: câu tiếng Việt + gợi ý chữ đầu. Mặt sau: câu tiếng Anh dưới 15 từ.</Li>
-          <Li>Mỗi buổi có sẵn file thẻ (nút <B>Tải thẻ Anki</B>). Trong Anki đặt <i>New cards/day = 10</i>: thẻ dư tự dời sang hôm sau.</Li>
+          <Li>Mỗi buổi có sẵn file thẻ (nút <B>Tải thẻ Anki</B>). Trong Anki đặt <i>New cards/day = 15</i> (mỗi buổi ~10 từ + 5 câu): thẻ dư tự dời sang hôm sau.</Li>
           <Li>Ngập ngừng quá 3 giây → <i>Again</i>.</Li>
           <Li>Nghỉ lâu, thẻ tồn nhiều: đặt 0 thẻ mới trong 2–3 ngày.</Li>
         </ul>

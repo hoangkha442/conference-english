@@ -3,6 +3,8 @@ import { Button, Card, Segmented, Tag } from 'antd';
 import { DownloadOutlined, EyeOutlined, SoundOutlined } from '@ant-design/icons';
 import { ankiText } from '../lib.js';
 import { canSpeak, speak } from '../speech.js';
+import ModelParagraph from './ModelParagraph.jsx';
+import { DAYS } from '../data.js';
 export { canSpeak, speak };
 
 /** Từ vựng + câu mẫu của buổi. Chế độ "Tự kiểm tra": hiện tiếng Việt, che tiếng Anh, bấm để mở. */
@@ -80,6 +82,15 @@ export default function LessonCard({ lesson, i, note }) {
         </> : (
           <Section title={lesson.kind === 'talk' ? 'Kịch bản' : 'Câu mẫu'} items={lesson.s} prefix="s" big
             extra={lesson.kind === 'talk' && canSpeak && <Button size="small" type="link" className="px-1" onClick={() => speak(lesson.s.map(([en]) => en))}>Nghe cả bài</Button>} />
+        )}
+        {lesson.p?.length > 0 && (
+          <div className="space-y-3">
+            {lesson.p.map((para) => (
+              <ModelParagraph key={`${para.day}-${test}`} para={para} test={test}
+                title={lesson.kind === 'new' ? (para.q ? 'Câu trả lời mẫu' : 'Đoạn văn mẫu') : `Đoạn văn mẫu ${DAYS[para.day]}`}
+                count={lesson.kind === 'new' ? lesson.v.length : 0} />
+            ))}
+          </div>
         )}
       </div>
       {!review && (

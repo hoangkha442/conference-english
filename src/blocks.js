@@ -14,7 +14,7 @@ export const BLOCKS = {
   grammar: {
     name: 'Từ vựng & câu mẫu', min: 20, taskLabel: 'Ngữ pháp đi kèm',
     example: { type: 'list', items: ['We collected 5,000 samples.', 'Several studies have addressed this problem.', 'Our method is more robust than the baseline.'] },
-    steps: ['5 phút – ở thẻ "Học hôm nay": bấm loa nghe từng từ và câu, đọc to theo 2 lần.', '5 phút – chuyển sang "Tự kiểm tra": nhìn tiếng Việt, nói tiếng Anh rồi mới mở. Sai thì đọc lại 3 lần.', '8 phút – đặt 5 câu mới về bài báo của bạn, mỗi câu dùng 1–2 từ hôm nay và cấu trúc ngữ pháp ở trên. Nói to, không viết trước.', '2 phút – đọc liền 5 câu mẫu như đang thuyết trình.'],
+    steps: ['5 phút – ở thẻ "Học hôm nay": bấm loa nghe từng từ và câu, đọc to theo 2 lần.', '5 phút – chuyển sang "Tự kiểm tra": nhìn tiếng Việt, nói tiếng Anh rồi mới mở. Sai thì đọc lại 3 lần.', '5 phút – Đoạn văn mẫu (cuối thẻ): nghe 1 lần, đọc to 2 lần, rồi bật Tự kiểm tra: nhìn bản tiếng Việt, nói lại cả đoạn bằng tiếng Anh.', '5 phút – đặt 3 câu mới về bài báo của bạn, mỗi câu dùng 2–3 từ hôm nay và cấu trúc ngữ pháp ở trên. Nói to, không viết trước.'],
   },
   speak: {
     name: 'Nói ghi âm 4/3/2', min: 15, taskLabel: 'Đề nói hôm nay', prompt: 0,
@@ -40,7 +40,7 @@ export const BLOCKS = {
   vocab3: {
     name: 'Từ vựng & câu mẫu', min: 10,
     example: { type: 'flow', items: [['Nghe + đọc theo', 'overview – at a high level – the core idea'], ['Tự kiểm tra', '"Ở mức tổng quát, ý tưởng cốt lõi rất đơn giản." → At a high level, the core idea is very simple.'], ['Dùng ngay', 'Dùng câu vừa học khi trả lời câu hỏi hôm nay.']] },
-    steps: ['Ở thẻ "Học hôm nay": bấm loa, đọc to theo từng từ và câu.', 'Chuyển sang "Tự kiểm tra", nói hết các câu tiếng Anh.', 'Ngày ôn kịch bản: nói cả đoạn ở chế độ Tự kiểm tra, sai câu nào đọc lại câu đó 3 lần.'],
+    steps: ['Ở thẻ "Học hôm nay": bấm loa, đọc to theo từng từ và câu; ngày hỏi đáp thì đọc to Câu trả lời mẫu 2 lần.', 'Chuyển sang "Tự kiểm tra", nói hết các câu tiếng Anh.', 'Ngày ôn kịch bản: nói cả đoạn ở chế độ Tự kiểm tra, sai câu nào đọc lại câu đó 3 lần.'],
   },
   script: {
     name: 'Chuẩn bị: slide, từ khóa, câu hỏi', min: 10, taskLabel: 'Việc hôm nay', prompt: 1,

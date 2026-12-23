@@ -6,7 +6,7 @@ Không gian học từ vựng, nghe và nói lại cả câu để tự tin thuy
 
 - **Góc học tập:** đề xuất buổi đầu tiên chưa hoàn thành, có thể tiếp tục buổi dang dở.
 - **Buổi học:** ôn nội dung đến hạn → học cụm từ → nghe và nói lại → che tiếng Anh để tự nhớ. Có thể luyện riêng từng phần.
-- **Từ vựng:** tìm bằng tiếng Anh hoặc tiếng Việt (hỗ trợ không dấu), lọc theo tuần, đã học, đã lưu hoặc đến hạn ôn. Bấm trái tim để giữ lại, bấm mũi tên để luyện riêng.
+- **Từ vựng:** một danh sách liên tục, tự tải thêm khi cuộn; tìm trên toàn bộ kho bằng tiếng Anh hoặc tiếng Việt không dấu. Ba nhóm Tất cả / Đã lưu / Cần ôn; lọc tuần và mục đã học mở trong nút Lọc. Nghe, lưu, học từng mục ngay trên dòng; nút Học 10 mục tạo buổi học từ đúng kết quả đang lọc. Giữ bộ lọc khi quay lại.
 - **Nghe & nói:** toàn bộ kịch bản 8 phần và đoạn văn trong ngữ cảnh, có chế độ tự nhớ.
 - **Lộ trình:** 119 buổi luôn mở; hoàn thành được ghi theo hoạt động học, không theo ngày trên lịch.
 - **Tiến bộ:** nhịp học thực, các buổi gần đây, tự đánh giá tùy chọn và sao lưu.
@@ -37,14 +37,16 @@ Import repo này trên vercel.com. Vercel tự nhận Vite: lệnh build `npm ru
 
 | Vai trò | Màu | Sử dụng |
 | --- | --- | --- |
-| Primary | `#277969` | Hành động chính, điều hướng, tiến độ |
-| Secondary | `#8370b4` | Nghe, nói, nội dung mở rộng |
-| Accent / warning | `#bd713b` | Nhắc ôn, câu cần luyện thêm |
-| Success | `#36836a` | Hoàn thành |
-| Danger | `#c45f65` | Lỗi và trạng thái ghi âm |
-| Background | `#f7f8fa` | Nền trang; thẻ trắng, màu nhạt theo ngữ cảnh |
+| Primary | `#2457d6` | Hành động chính, điều hướng, nội dung đang chọn |
+| Secondary | `#087a70` | Nghe, nói, nội dung mở rộng |
+| Warning | `#c76a05` | Mục đến hạn ôn, nội dung cần luyện lại |
+| Success | `#15803d` | Đã hoàn thành, mức nhớ tốt |
+| Danger | `#dc2626` | Lỗi và trạng thái đang ghi âm |
+| Background | `#f3f5f8` | Nền trung tính, danh sách trắng, chữ xanh đen |
 
-Token antd ở `src/theme.js` khớp với `@theme` trong `src/index.css`. Giao diện có bố cục điện thoại, focus bàn phím và tôn trọng `prefers-reduced-motion`.
+Token antd ở `src/theme.js` khớp với `@theme` trong `src/index.css`. Bố cục và màu bổ sung ở `src/refinements.css`; tất cả breakpoint nằm trong cùng CSS layer để hoạt động đúng khi thu gọn và đổi kích thước. Giao diện có bố cục điện thoại, focus bàn phím và tôn trọng `prefers-reduced-motion`.
+
+Sidebar có phần điều hướng cuộn riêng, thanh cuộn mảnh, header và cài đặt luôn nhìn thấy trên cửa sổ thấp. Dùng nút thu gọn để chuyển sang chỉ biểu tượng; kéo mép phải để đổi độ rộng 200–320 px, hoặc focus mép kéo và dùng phím trái/phải. Lựa chọn được lưu cùng cài đặt học, tương thích dữ liệu cũ. Trên điện thoại, điều hướng chuyển xuống đáy màn hình.
 
 ## Âm thanh và dữ liệu
 

@@ -1,27 +1,27 @@
-// Primary: hành động chính. Secondary: nghe / nói. Accent: nhắc ôn.
+// Primary: hành động chính. Secondary: nghe / nói. Warning: cần chú ý. Error: lỗi.
 // Các giá trị tương ứng được khai báo trong @theme ở index.css.
 export const colors = {
-  primary: '#277969', secondary: '#8370b4', accent: '#bd713b',
-  success: '#36836a', warning: '#bd713b', danger: '#c45f65',
-  page: '#f7f8fa', ink: '#263b37', muted: '#73817d', line: '#e9eeeb',
+  primary: '#2457d6', secondary: '#087a70', accent: '#c76a05',
+  success: '#15803d', warning: '#c76a05', danger: '#dc2626',
+  page: '#f3f5f8', ink: '#172b4d', muted: '#52627a', line: '#dfe5ee',
 };
 export const theme = {
   token: {
     colorPrimary: colors.primary, colorInfo: colors.primary,
     colorSuccess: colors.success, colorWarning: colors.warning, colorError: colors.danger,
     colorText: colors.ink, colorTextSecondary: colors.muted,
-    colorBorder: '#e1e8e4', colorBorderSecondary: colors.line,
+    colorBorder: '#cbd5e1', colorBorderSecondary: colors.line,
     colorBgLayout: colors.page, borderRadius: 12, borderRadiusLG: 20,
     controlHeight: 40, controlHeightLG: 48,
     fontFamily: '"Be Vietnam Pro", -apple-system, "Segoe UI", sans-serif',
-    boxShadowTertiary: '0 4px 24px rgba(38, 59, 55, 0.035)',
+    boxShadowTertiary: '0 3px 16px rgba(23, 43, 77, 0.045)',
   },
   components: {
-    Button: { primaryShadow: '0 4px 12px #27796918', fontWeight: 500 },
+    Button: { primaryShadow: '0 3px 10px #2457d61f', fontWeight: 600 },
     Card: { headerFontSize: 15, headerHeight: 60 },
     Collapse: { headerBg: '#ffffff', contentBg: '#ffffff' },
-    Segmented: { trackBg: '#f1f4f2', itemSelectedBg: '#ffffff', itemSelectedColor: colors.primary },
-    Table: { headerBg: '#f7f9f8', headerColor: '#73817d', rowHoverBg: '#f4f9f6' },
+    Segmented: { trackBg: '#edf1f7', itemSelectedBg: '#ffffff', itemSelectedColor: colors.primary },
+    Table: { headerBg: '#f5f7fb', headerColor: colors.muted, rowHoverBg: '#f0f5ff' },
     Tabs: { inkBarColor: colors.primary, itemSelectedColor: colors.primary },
   },
 };

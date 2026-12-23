@@ -63,6 +63,7 @@ export function createSession(i, mode, state, single) {
   const stage = (items, type) => items.map((item) => ({ ...item, stage: type }));
   let steps;
   if (single) steps = [...stage([single], 'listen'), ...stage([single], 'recall')];
+  else if (mode === 'collection') steps = [];
   else if (mode === 'review') steps = stage(dueItems(state).slice(0, 10), 'review');
   else if (mode === 'saved') steps = stage(BANK.filter((item) => state.saved.includes(item.id)).slice(0, 15), 'recall');
   else if (mode === 'vocab') steps = stage(words, 'vocab');
@@ -82,4 +83,14 @@ export function rateItem(item, rating) {
     s.activity[key] ||= { count: 0, seconds: 0 };
     s.activity[key].count++;
   });
+}
+
+export function createCollectionSession(items, state, title = 'Luyện từ vựng') {
+  const selected = [...new Map(items.map((item) => [item.id, item])).values()].slice(0, 10);
+  const day = selected[0]?.day ?? nextLesson(state);
+  const steps = [
+    ...selected.map((item) => ({ ...item, stage: item.kind === 'v' ? 'vocab' : 'listen' })),
+    ...selected.map((item) => ({ ...item, stage: 'recall' })),
+  ];
+  return { key: `${day}-collection`, day, mode: 'collection', title, steps, index: 0, seconds: 0, ratings: [], startedAt: new Date().toISOString() };
 }

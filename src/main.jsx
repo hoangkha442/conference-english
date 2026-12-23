@@ -4,6 +4,7 @@ import { ConfigProvider, App as AntApp } from 'antd';
 import { StyleProvider } from '@ant-design/cssinjs';
 import viVN from 'antd/locale/vi_VN';
 import './index.css';
+import './refinements.css';
 import { theme } from './theme.js';
 import App from './App.jsx';
 

@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 const storage = new Map();
 globalThis.localStorage = { getItem: (key) => storage.get(key) || null, setItem: (key, value) => storage.set(key, value) };
 globalThis.window = { addEventListener() {}, dispatchEvent() {} };
-const { BANK, activityStreak, contentFor, createSession, dueItems, localDay, nextLesson, rateItem, toggleSaved } = await import('../src/learning.js');
+const { BANK, activityStreak, contentFor, createCollectionSession, createSession, dueItems, localDay, nextLesson, rateItem, toggleSaved } = await import('../src/learning.js');
 const { getState, setState } = await import('../src/store.js');
 const { TOTAL, doneCount, totalOf } = await import('../src/lib.js');
 const reset = () => setState(() => ({}));
@@ -103,7 +103,28 @@ test('invalid score values and out-of-range day counts do not produce misleading
 test('malformed saved sessions and preferences fall back safely', () => {
   setState(() => ({ session: { key: '0-daily', steps: [null], index: -2 }, preferences: { minutes: -10, rate: 100 }, done: [], scores: 'invalid' }));
   assert.equal(getState().session, null);
-  assert.deepEqual(getState().preferences, { minutes: 20, rate: 0.9 });
+  assert.deepEqual(getState().preferences, { minutes: 20, rate: 0.9, sidebarCollapsed: false, sidebarWidth: 238 });
   assert.deepEqual(getState().done, {});
   assert.deepEqual(getState().scores, {});
+});
+test('collection practice uses only the chosen results and never grows beyond ten items', () => {
+  reset();
+  const items = BANK.filter((item) => item.kind === 'v').slice(25, 42);
+  const session = createCollectionSession(items, getState(), 'Selected results');
+  assert.equal(session.mode, 'collection');
+  assert.equal(session.day, items[0].day);
+  assert.deepEqual(session.steps.slice(0, 10).map((item) => item.id), items.slice(0, 10).map((item) => item.id));
+  assert.equal(session.steps.length, 20);
+  assert.ok(session.steps.slice(10).every((item) => item.stage === 'recall'));
+  assert.equal(createCollectionSession([items[0], items[0]], getState()).steps.length, 2);
+});
+test('sidebar sizing persists without changing study preferences and clamps invalid widths', () => {
+  reset();
+  setState((s) => { s.preferences.sidebarCollapsed = true; s.preferences.sidebarWidth = 284; });
+  assert.equal(JSON.parse(storage.get('conf-en-v1')).preferences.sidebarWidth, 284);
+  assert.equal(getState().preferences.minutes, 20);
+  setState((s) => { s.preferences.sidebarWidth = 900; });
+  assert.equal(getState().preferences.sidebarWidth, 320);
+  setState((s) => { s.preferences.sidebarWidth = 50; });
+  assert.equal(getState().preferences.sidebarWidth, 200);
 });

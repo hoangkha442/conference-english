@@ -1,11 +1,12 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { App as AntApp, Button, Modal, Segmented } from 'antd';
-import { AudioOutlined, ArrowUpOutlined, BookOutlined, CheckOutlined, CompassOutlined, FireOutlined, HomeOutlined, LineChartOutlined, SettingOutlined, SoundOutlined } from '@ant-design/icons';
+import { AudioOutlined, BookOutlined, CheckOutlined, CompassOutlined, FireOutlined, HomeOutlined, LineChartOutlined, SettingOutlined, SoundOutlined } from '@ant-design/icons';
 import { useRoute, go, TOTAL } from './lib.js';
 import { useStore, setState } from './store.js';
 import { activityStreak, BANK, nextLesson } from './learning.js';
 import { speak, stopSpeaking } from './speech.js';
 import Today from './pages/Today.jsx';
+import Sidebar from './components/Sidebar.jsx';
 const Study = lazy(() => import('./pages/Study.jsx'));
 const Roadmap = lazy(() => import('./pages/Roadmap.jsx'));
 const Progress = lazy(() => import('./pages/Progress.jsx'));
@@ -30,7 +31,6 @@ export default function App() {
   const studying = a === 'hoc' || a === 'luyen';
   const navKey = ['ngay', 'hoc', 'luyen'].includes(a) ? '' : a;
   const nav = NAV.find((item) => item.key === navKey);
-  const learned = Object.values(s.done).filter(Boolean).length;
 
   useEffect(() => { if (ALIAS[route]) location.replace('#/' + ALIAS[route]); }, [route]);
   useEffect(() => { stopSpeaking(); }, [route]);
@@ -65,24 +65,7 @@ export default function App() {
   return (
     <div className={`app-shell ${studying ? 'is-studying' : ''}`}>
       <a href="#main-content" className="skip-link" onClick={(event) => { event.preventDefault(); document.getElementById('main-content')?.focus(); }}>Đến nội dung chính</a>
-      <aside className="sidebar">
-        <a href="#/" className="brand"><span className="brand-mark"><AudioOutlined /></span><span>english<span className="brand-dot">.</span><small>YOUR DAILY SPEAKING SPACE</small></span></a>
-        <div className="sidebar-label">KHÔNG GIAN CỦA BẠN</div>
-        <nav aria-label="Điều hướng chính" className="sidebar-nav">
-          {NAV.map((item) => <a key={item.key} href={'#/' + item.key} className={`nav-item ${navKey === item.key ? 'active' : ''}`} aria-current={navKey === item.key ? 'page' : undefined}>{item.icon}<span>{item.label}</span>{navKey === item.key && <i />}</a>)}
-        </nav>
-        <div className="sidebar-divider" />
-        <a href="#/thu-vien/phuong-phap" className={`nav-item ${a === 'thu-vien' ? 'active' : ''}`}><BookOutlined /><span>Cẩm nang học tập</span></a>
-        <div className="sidebar-course">
-          <span className="mini-eyebrow">MỤC TIÊU CỦA BẠN</span>
-          <div className="course-icon"><CompassOutlined /></div>
-          <h3>Tự tin trên sân khấu</h3>
-          <p>Từng câu hôm nay.<br />Một bài nói trọn vẹn ngày mai.</p>
-          <div className="progress-track"><span style={{ width: `${learned / TOTAL * 100}%` }} /></div>
-          <div className="course-meta"><span>{learned}/{TOTAL} buổi học</span><a href="#/lo-trinh"><ArrowUpOutlined className="rotate-45" /></a></div>
-        </div>
-        <button type="button" className="sidebar-profile" onClick={() => setSettings(true)}><span className="avatar">ME</span><span>Người học mỗi ngày<small>Conference English</small></span><SettingOutlined /></button>
-      </aside>
+      <Sidebar nav={NAV} active={navKey} resourcesActive={a === 'thu-vien'} onSettings={() => setSettings(true)} />
 
       <div className="main-shell">
         <header className="topbar">

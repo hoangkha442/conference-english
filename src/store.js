@@ -17,6 +17,8 @@ const norm = (value) => {
     preferences: {
       minutes: [10, 20, 30].includes(s.preferences?.minutes) ? s.preferences.minutes : 20,
       rate: [0.7, 0.9, 1].includes(s.preferences?.rate) ? s.preferences.rate : 0.9,
+      sidebarCollapsed: s.preferences?.sidebarCollapsed === true,
+      sidebarWidth: Number.isFinite(s.preferences?.sidebarWidth) ? Math.max(200, Math.min(320, s.preferences.sidebarWidth)) : 238,
     },
   };
 };

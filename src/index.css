@@ -3,26 +3,26 @@
 
 @theme {
   --font-sans: "Be Vietnam Pro", -apple-system, "Segoe UI", sans-serif;
-  --color-primary: #277969;
-  --color-primary-soft: #edf5ef;
-  --color-primary-border: #c8dfd1;
-  --color-secondary: #8370b4;
-  --color-secondary-soft: #f0edf8;
-  --color-secondary-border: #ddd5ed;
-  --color-success: #36836a;
-  --color-success-soft: #edf6ef;
-  --color-success-border: #c8dfd1;
-  --color-warning: #bd713b;
-  --color-warning-soft: #fbf1e7;
-  --color-warning-border: #eed5bd;
-  --color-danger: #c45f65;
-  --color-danger-soft: #fcf0f0;
-  --color-danger-border: #edc9cb;
-  --color-page: #f7f8fa;
-  --color-line: #e9eeeb;
-  --color-ink: #263b37;
-  --color-ink-2: #65756f;
-  --color-ink-3: #7c8983;
+  --color-primary: #2457d6;
+  --color-primary-soft: #edf3ff;
+  --color-primary-border: #b9ccfa;
+  --color-secondary: #087a70;
+  --color-secondary-soft: #e8f5f2;
+  --color-secondary-border: #b4ddd6;
+  --color-success: #15803d;
+  --color-success-soft: #eef8f1;
+  --color-success-border: #acd5b8;
+  --color-warning: #c76a05;
+  --color-warning-soft: #fff5e6;
+  --color-warning-border: #f0c58b;
+  --color-danger: #dc2626;
+  --color-danger-soft: #fff1f1;
+  --color-danger-border: #f3b4b4;
+  --color-page: #f3f5f8;
+  --color-line: #dfe5ee;
+  --color-ink: #172b4d;
+  --color-ink-2: #52627a;
+  --color-ink-3: #6b778c;
 }
 
 @layer base {
@@ -481,6 +481,7 @@
 @keyframes enter { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: translateY(0); } }
 @keyframes breathe { 50% { opacity: .35; } }
 
+@layer components {
 @media (min-width: 1600px) {
   .page-content { padding-top: 43px; }
   .dashboard-columns { grid-template-columns: minmax(0, 1fr) 315px; gap: 30px; }
@@ -707,6 +708,7 @@
   .study-stage-tabs { column-gap: 12px; row-gap: 10px; }
   .study-stage-tabs > span { font-size: 8px; }
   .study-title h1 { font-size: 19px; }
+}
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }

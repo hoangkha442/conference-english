@@ -1,101 +1,25 @@
-import { Alert, Card, Checkbox, Collapse, Progress, Tag } from 'antd';
-import { PHASES, WEEKS, DAYS, DAY_CHECKLIST } from '../data.js';
+import { useState } from 'react';
+import { Button, Checkbox, Progress } from 'antd';
+import { ArrowRightOutlined, AudioOutlined, CheckOutlined, CompassOutlined, PlayCircleFilled } from '@ant-design/icons';
+import { DAY_CHECKLIST, DAYS, PHASES, WEEKS } from '../data.js';
 import { useStore, setState } from '../store.js';
-import { TOTAL, dateOf, dm, fmt, todayIdx, isTestDay, doneCount } from '../lib.js';
+import { doneCount, go, TOTAL } from '../lib.js';
+import { contentFor, nextLesson, titleFor } from '../learning.js';
 import { PageHead } from '../components/ui.jsx';
 
-const T = ({ color, children }) => <Tag color={color} className="m-0 mr-2 w-9 text-center">{children}</Tag>;
+const PHASE_COPY = [
+  { name: 'Xây nền tự tin', desc: 'Từ giới thiệu bản thân đến trình bày thiết kế nghiên cứu. Mỗi tuần ghép thêm một phần của bài nói.', goal: 'Nói được nửa đầu bài: mở đầu, nghiên cứu trước, câu hỏi và thiết kế.' },
+  { name: 'Ghép thành bài nói', desc: 'Đi từ thí nghiệm đến kết luận, rồi kết nối các phần thành một câu chuyện trọn vẹn.', goal: 'Ghép đủ 8 phần. Thử nói toàn bài với câu mẫu hoặc từ khóa.' },
+  { name: 'Làm chủ câu chuyện', desc: 'Giảm dần câu mẫu, tăng phản xạ. Tập trả lời những câu hỏi thật về nghiên cứu của bạn.', goal: 'Nói với slide và trả lời câu hỏi bằng ý của mình.' },
+  { name: 'Sẵn sàng lên sân khấu', desc: 'Luyện trong điều kiện gần thực tế, sửa vài điểm quan trọng và giữ phong độ.', goal: 'Tự tin trình bày, kiểm soát thời gian và xử lý hỏi đáp.' },
+];
 
 export default function Roadmap() {
   const s = useStore();
-  const ti = todayIdx();
-  const curW = ti < 0 ? 1 : ti >= TOTAL ? 17 : Math.floor(ti / 7) + 1;
-  const n = doneCount(s);
-
-  const toggle = (i, v) => setState((x) => { x.done[i] = v; if (!v) x.blocks[i] = []; });
-
-  return (
-    <>
-      <PageHead eyebrow={`${fmt(dateOf(0))} – ${fmt(dateOf(TOTAL - 1))}`} title="Lộ trình 17 tuần"
-        desc="Bấm vào một ngày để mở buổi học. Tick ô vuông để đánh dấu đã học." />
-      <Card size="small" className="mb-6">
-        <Progress percent={Math.round((n / TOTAL) * 100)} />
-        <div className="text-[13px] text-ink-3">{n}/{TOTAL} buổi đã học</div>
-      </Card>
-
-      {PHASES.map((ph) => (
-        <section key={ph.n} className="mb-8">
-          <div className="mb-3 flex items-start gap-3">
-            <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-primary text-sm font-semibold text-white">{ph.n}</span>
-            <div>
-              <h2 className="m-0 text-lg font-semibold">{ph.title}</h2>
-              <p className="mt-0.5 mb-0 text-[13px] text-ink-2">Tuần {ph.weeks[0]}–{ph.weeks[1]} · {ph.goal}</p>
-            </div>
-          </div>
-          <Collapse
-            className="bg-white"
-            expandIconPlacement="end"
-            defaultActiveKey={[String(curW)]}
-            items={WEEKS.filter((w) => w.phase === ph.n).map((w) => {
-              const base = (w.n - 1) * 7;
-              const wd = w.days.filter((_, d) => s.done[base + d]).length;
-              const cur = w.n === curW;
-              return {
-                key: String(w.n),
-                label: (
-                  <div>
-                    <div className="font-semibold">Tuần {w.n}: {w.title}</div>
-                    <div className="text-[13px] text-ink-3">{dm(dateOf(base))} – {dm(dateOf(base + 6))}</div>
-                  </div>
-                ),
-                extra: (
-                  <div className="flex gap-1.5">
-                    {cur && <Tag color="orange" className="m-0">Tuần này</Tag>}
-                    <Tag color={wd === 7 ? 'success' : undefined} className="m-0">{wd}/7</Tag>
-                  </div>
-                ),
-                children: (
-                  <div className="-mx-1">
-                    {w.note && <Alert className="mx-1 mb-3" type="info" showIcon title={w.note} />}
-                    {w.days.map(([k3, k4], d) => {
-                      const i = base + d, test = isTestDay(w.n, d), today = i === ti;
-                      return (
-                        <div key={d} className={`grid grid-cols-[auto_56px_1fr] items-start gap-3 rounded-md px-2 py-2.5 ${today ? 'bg-warning-soft' : 'hover:bg-page'} ${d < 6 ? 'border-b border-line' : ''}`}>
-                          <Checkbox className="mt-0.5" checked={!!s.done[i]} onChange={(e) => toggle(i, e.target.checked)} aria-label={`Đã học ${DAYS[d]} ${dm(dateOf(i))}`} />
-                          <a href={`#/ngay/${i}`} className="leading-tight">
-                            <div className="font-semibold">{DAYS[d]}</div>
-                            <div className={`text-xs ${today ? 'text-warning' : 'text-ink-3'}`}>{dm(dateOf(i))}</div>
-                          </a>
-                          <div className="space-y-1 text-[14px]">
-                            {w.phase === 4 || d === 6 ? (
-                              <div className="flex items-start"><T color={test ? 'orange' : 'blue'}>{test ? 'KT' : 'Việc'}</T><span className="font-medium">{k4}</span></div>
-                            ) : (
-                              <>
-                                <div className="flex items-start"><T>K3</T><span className="text-ink-2">{k3}</span></div>
-                                <div className="flex items-start"><T color="blue">K4</T><span className="font-medium">{k4}</span></div>
-                              </>
-                            )}
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                ),
-              };
-            })}
-          />
-        </section>
-      ))}
-
-      <h2 className="mb-3 text-lg font-semibold">Checklist ngày báo cáo</h2>
-      <Card styles={{ body: { padding: 8 } }}>
-        {DAY_CHECKLIST.map((t, k) => (
-          <label key={k} className="flex cursor-pointer gap-3 rounded-md px-3 py-2.5 hover:bg-page">
-            <Checkbox checked={!!s.prep['f' + k]} onChange={(e) => setState((x) => { x.prep['f' + k] = e.target.checked; })} />
-            <span className={s.prep['f' + k] ? 'text-ink-3 line-through' : ''}>{t}</span>
-          </label>
-        ))}
-      </Card>
-    </>
-  );
+  const current = nextLesson(s);
+  const currentWeek = Math.floor(current / 7) + 1;
+  const [phase, setPhase] = useState(PHASES.find((p) => currentWeek >= p.weeks[0] && currentWeek <= p.weeks[1])?.n || 1);
+  const count = doneCount(s);
+  const copy = PHASE_COPY[phase - 1];
+  return <div className="animate-in"><PageHead eyebrow="MỘT HÀNH TRÌNH, TỪNG BƯỚC VỪA SỨC" title="Từ câu đầu tiên đến sân khấu" desc="17 tuần nội dung. Học theo tiến độ của bạn, quay lại bất cứ bài nào bạn cần." /><section className="roadmap-overview panel"><div><h2>{count ? `Bạn đã đi qua ${count} buổi học` : 'Một câu đầu tiên là đủ để bắt đầu'}</h2><p>{count}/{TOTAL} buổi · {Math.round(count / TOTAL * 100)}% hành trình đã hoàn thành</p><Progress percent={Math.round(count / TOTAL * 100)} showInfo={false} size="small" strokeColor="#85a46e" /><p>Mỗi buổi hoàn thành sẽ tự cập nhật ở đây. Các bài luôn mở để bạn tự chọn.</p></div><Button type="primary" icon={<PlayCircleFilled />} onClick={() => go(`hoc/${current}/daily`)}>Tiếp tục buổi {current + 1}</Button></section><div className="phase-tabs" role="tablist" aria-label="Giai đoạn học">{PHASES.map((p) => <button className={`phase-tab ${phase === p.n ? 'active' : ''}`} role="tab" aria-selected={phase === p.n} key={p.n} onClick={() => setPhase(p.n)}><span>CHẶNG 0{p.n}</span><strong>{PHASE_COPY[p.n - 1].name}</strong><small>Tuần {p.weeks[0]}–{p.weeks[1]}</small></button>)}</div><div className="roadmap-description"><CompassOutlined /><span><strong>{copy.name}.</strong> {copy.desc}<br />Đích đến: {copy.goal}</span></div><div role="tabpanel" aria-label={`Chặng ${phase}`}>{WEEKS.filter((week) => week.phase === phase).map((week) => { const base = (week.n - 1) * 7; const done = Array.from({ length: 7 }, (_, d) => s.done[base + d]).filter(Boolean).length; return <section className="roadmap-week" key={week.n}><div className="week-heading"><span className="stage-badge">{String(week.n).padStart(2, '0')}</span><div><h2>{week.title.replace(/ — .*/, '')}</h2><p>Tuần {week.n} · {done}/7 buổi đã hoàn thành</p></div><span className={`mini-pill ${done === 7 ? 'green' : 'purple'}`}>{done === 7 ? <><CheckOutlined /> ĐÃ HOÀN THÀNH</> : week.n === currentWeek ? 'CHẶNG ĐANG HỌC' : 'TỰ DO KHÁM PHÁ'}</span></div><div className="roadmap-days">{week.days.map((_, d) => { const i = base + d; const lesson = contentFor(i); return <a href={`#/ngay/${i}`} className={`roadmap-day ${s.done[i] ? 'complete' : ''} ${i === current ? 'current' : ''}`} aria-current={i === current ? 'step' : undefined} key={i}><div className="roadmap-day-top"><span>{DAYS[d]}</span>{s.done[i] ? <CheckOutlined /> : <AudioOutlined />}</div><span className="roadmap-day-num">{s.done[i] ? <CheckOutlined /> : String(i + 1).padStart(2, '0')}</span><h3>{titleFor(i).replace(/^KIỂM TRA[^:]*:\s*/, '').replace(/^TỔNG DUYỆT \d+:\s*/, '').split(';')[0]}</h3><span className="roadmap-day-bottom">{d === 6 ? 'Ghép bài & thử sức' : `${Math.min(lesson.sentences.length, 5)} câu để luyện`}<ArrowRightOutlined /></span></a>; })}</div></section>; })}</div><section className="checklist-panel panel"><h2>Trước khi bước lên sân khấu</h2>{DAY_CHECKLIST.map((text, index) => <label className="checklist-row" key={text}><Checkbox checked={!!s.prep['f' + index]} onChange={(event) => setState((x) => { x.prep['f' + index] = event.target.checked; })} /><span className={s.prep['f' + index] ? 'line-through opacity-60' : ''}>{text}</span></label>)}</section></div>;
 }

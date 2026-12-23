@@ -1,16 +1,15 @@
-import { useEffect, useRef, useState } from 'react';
 import { App, Button, Tag } from 'antd';
-import { BulbOutlined, CheckCircleFilled, CloseCircleFilled, CopyOutlined, PauseCircleOutlined, PlayCircleOutlined } from '@ant-design/icons';
+import { BulbOutlined, CheckCircleFilled, CloseCircleFilled, CopyOutlined } from '@ant-design/icons';
 import { PROMPTS } from '../data.js';
 
 /* ---------- tiêu đề trang ---------- */
 export function PageHead({ eyebrow, title, desc, extra }) {
   return (
-    <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+    <div className="page-heading">
       <div>
-        {eyebrow && <div className="mb-1 text-[13px] font-medium text-ink-3">{eyebrow}</div>}
-        <h1 className="m-0 text-2xl font-semibold leading-tight text-ink">{title}</h1>
-        {desc && <p className="mt-1.5 mb-0 text-ink-2">{desc}</p>}
+        {eyebrow && <div className="eyebrow">{eyebrow}</div>}
+        <h1>{title}</h1>
+        {desc && <p>{desc}</p>}
       </div>
       {extra}
     </div>
@@ -100,42 +99,9 @@ export function FixPair({ bad, good, note }) {
 /* ---------- copy prompt ---------- */
 export function CopyPrompt({ k, label = 'Copy prompt AI', ...rest }) {
   const { message } = App.useApp();
-  const copy = () => navigator.clipboard?.writeText(PROMPTS[k][1]).then(() => message.success('Đã copy prompt'));
-  return <Button icon={<CopyOutlined />} onClick={copy} {...rest}>{label}</Button>;
-}
-
-/* ---------- đồng hồ đếm ngược, chỉ một cái chạy một lúc ---------- */
-function beep() {
-  try {
-    const ctx = new (window.AudioContext || window.webkitAudioContext)();
-    [0, 0.3, 0.6].forEach((t) => {
-      const o = ctx.createOscillator(), g = ctx.createGain();
-      o.frequency.value = 880; o.connect(g); g.connect(ctx.destination);
-      g.gain.setValueAtTime(0.18, ctx.currentTime + t); o.start(ctx.currentTime + t); o.stop(ctx.currentTime + t + 0.18);
-    });
-  } catch { /* ignore */ }
-}
-let active = null; // hàm dừng của đồng hồ đang chạy
-export function TimerButton({ min }) {
-  const { message } = App.useApp();
-  const [left, setLeft] = useState(null);
-  const id = useRef();
-  const stop = () => { clearInterval(id.current); setLeft(null); if (active === stop) active = null; };
-  useEffect(() => () => clearInterval(id.current), []);
-  const start = () => {
-    if (left != null) return stop();
-    active?.(); active = stop;
-    let s = min * 60; setLeft(s);
-    id.current = setInterval(() => {
-      s -= 1; setLeft(s);
-      if (s <= 0) { stop(); beep(); message.info('Hết giờ khối này'); }
-    }, 1000);
+  const copy = async () => {
+    try { await navigator.clipboard.writeText(PROMPTS[k][1]); message.success('Đã sao chép prompt'); }
+    catch { message.info('Chưa sao chép được. Bạn có thể chọn và sao chép nội dung prompt bên dưới.'); }
   };
-  const running = left != null;
-  const mmss = running ? `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}` : `${min}:00`;
-  return (
-    <Button onClick={start} icon={running ? <PauseCircleOutlined /> : <PlayCircleOutlined />} className={running ? 'tabular-nums' : ''} type={running ? 'primary' : 'default'} ghost={running}>
-      {running ? mmss : `Bắt đầu ${mmss}`}
-    </Button>
-  );
+  return <Button icon={<CopyOutlined />} onClick={copy} {...rest}>{label}</Button>;
 }

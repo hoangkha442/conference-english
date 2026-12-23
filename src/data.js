@@ -4,14 +4,14 @@ export const DAYS = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
 export const DOC_URL = 'https://claude.ai/artifact/FHwM1iJodPTgjfRbGfXaQ6';
 
 export const PHASES = [
-  { n: 1, title: 'Nửa đầu bài nói: Mở đầu → Thiết kế', weeks: [1, 4], goal: 'Mỗi tuần nói được 1 phần của bài (Phần 1–4, ~5 phút), phần sau nối liền phần trước; ~200 từ/cụm + 100 câu mẫu trong Anki.',
-    listen: 'BBC Learning English – 6 Minute English (có transcript), mỗi ngày một tập; ưu tiên tập về khoa học, công nghệ.', cards: '~15 thẻ Anki mới/ngày (10 từ + 5 câu)' },
+  { n: 1, title: 'Nửa đầu bài nói: Mở đầu → Thiết kế', weeks: [1, 4], goal: 'Mỗi tuần ghép thêm một phần của bài nói. Học từ vựng trong ngữ cảnh, nghe và nói lại cả câu.',
+    listen: 'Nghe từng câu mẫu, bắt chước nhịp và nói lại bằng giọng của bạn.' },
   { n: 2, title: 'Nửa sau bài nói: Thí nghiệm → Kết luận', weeks: [5, 9], goal: 'Phần 5–8; hết tuần 9 (07/02/2027) nói được TOÀN BÀI ~10–11 phút, sớm hơn hạn báo cáo khoảng 8 tuần.',
-    listen: 'Tuần 5–6: video Three Minute Thesis (3MT) trên YouTube. Tuần 7–9: TED Talks khoa học/công nghệ, bật transcript.', cards: '~15 thẻ Anki mới/ngày (10 từ + 5 câu)' },
+    listen: 'Nghe từng đoạn, nói theo và nối các phần của bài nói.' },
   { n: 3, title: 'Bỏ script + hỏi đáp', weeks: [10, 13], goal: 'Toàn bài chỉ nhìn slide, đúng giờ; trả lời được 20 câu hỏi dự đoán.',
-    listen: 'Bài nói hội nghị trong lĩnh vực của bạn trên YouTube (tên hội nghị + "talk"), 2–3 phút shadowing.', cards: 'Thẻ mới: mẫu câu hỏi đáp + câu bạn tự sửa' },
+    listen: 'Nghe và nhắc lại mẫu câu hỏi đáp, sau đó tự trả lời bằng ý của mình.' },
   { n: 4, title: 'Ôn & tổng duyệt', weeks: [14, 17], goal: 'Chạy toàn bài nhiều lần, 3 buổi tổng duyệt trước người nghe thật; xử lý câu hỏi lạ bình tĩnh.',
-    listen: 'Như giai đoạn 3.', cards: 'Không thêm thẻ mới, chỉ ôn' },
+    listen: 'Ôn câu còn vấp, thu âm và nghe lại bài nói.' },
 ];
 
 const w = (n, phase, title, days, note) => ({ n, phase, title, days, note });
@@ -84,10 +84,10 @@ export const WEEKS = [
     ['Ôn kịch bản Phần 3–4', 'Nói liền Phần 1 → 4'],
     ['Ôn kịch bản Phần 5–6', 'Nói liền Phần 5 → 6'],
     ['Ôn kịch bản Phần 7–8', 'Nói liền Phần 5 → 8'],
-    ['Chỉ Anki', 'Nghỉ Tết'],
-    ['Chỉ Anki', 'Nghỉ'],
-    ['Anki + ôn 10 phút', 'KIỂM TRA GIAI ĐOẠN: TOÀN BÀI (~10–11 phút) không nhìn kịch bản. Từ đây bạn đã nói được cả bài, còn ~8 tuần để ôn (nếu chưa nghỉ Tết thì lùi sang T2 tuần 10)'],
-  ], 'Tuần này có thể học 30–40 phút/buổi. Ngày Tết chỉ cần giữ Anki 10 phút để không đứt chuỗi.'),
+    ['Ôn vài câu đã lưu', 'Nhẹ nhàng: nói lại vài câu quen thuộc'],
+    ['Nghe & nói 10 phút', 'Nghỉ và giữ nhịp nhẹ nhàng'],
+    ['Ôn câu còn vấp 10 phút', 'KIỂM TRA GIAI ĐOẠN: TOÀN BÀI (~10–11 phút) không nhìn kịch bản. Thử ghép các phần đã học và ghi lại chỗ cần luyện thêm.'],
+  ], 'Tuần này có thể giảm tải. Chọn một buổi 10 phút hoặc quay lại vài câu đã lưu.'),
   w(10, 3, 'Bỏ script nửa đầu: Phần 1–4 → từ khóa → slide', [
     ['Làm slide 1–2 và ghi 3–5 từ khóa/slide từ kịch bản Phần 1', 'Phần 1 nhìn từ khóa, 3 lần, bấm giờ'],
     ['Làm slide 3 + từ khóa Phần 2', 'Phần 1 → 2 nhìn từ khóa'],
@@ -130,7 +130,7 @@ export const WEEKS = [
     ['', 'Toàn bài + 5 câu hỏi; ghi lại phần hay quên nhất'],
     ['', 'Thuộc 3 câu cứu hộ (thẻ Học hôm nay); luyện riêng phần hay quên'],
     ['', 'Bốc thăm 10 câu hỏi, trả lời liền'],
-    ['', 'Nhẹ: chỉ Anki'],
+    ['', 'Nhẹ: ôn vài câu còn vấp'],
     ['', 'TỔNG DUYỆT 1: trình bày trước 1 người nghe thật. Nhờ họ hỏi 3 câu và góp ý 1 điểm mạnh, 1 điểm cần sửa'],
   ]),
   w(15, 4, 'Giả lập điều kiện thật', [
@@ -139,7 +139,7 @@ export const WEEKS = [
     ['', 'Toàn bài 1 lần; cố ý nói chậm hơn 10% và dừng 1 giây sau mỗi ý chính'],
     ['', 'Hỏi đáp với câu hỏi lạ: chế độ voice của trợ lý AI (prompt 4)'],
     ['', 'Toàn bài 1 lần + bốc thăm 5 câu hỏi'],
-    ['', 'Nhẹ: chỉ Anki + nghe 1 bài nói hội nghị'],
+    ['', 'Nhẹ: ôn câu đã lưu + nghe lại một phần bài nói'],
     ['', 'TỔNG DUYỆT 2: trước 2–3 người, đúng thời lượng, có người bấm giờ và hỏi đáp. So video với baseline'],
   ]),
   w(16, 4, 'Câu hỏi lạ + đúng giờ', [
@@ -148,7 +148,7 @@ export const WEEKS = [
     ['', 'Luyện riêng 3 slide yếu nhất + 5 câu hỏi khó nhất'],
     ['', 'Toàn bài 1 lần, tốc độ thoải mái'],
     ['', 'Bốc thăm 5 câu hỏi'],
-    ['', 'Nhẹ: chỉ Anki'],
+    ['', 'Nhẹ: nghe và nói lại vài câu quen'],
     ['', 'TỔNG DUYỆT 3: bản cuối, đúng thời lượng, QUAY VIDEO'],
   ]),
   w(17, 4, 'Giảm tải, giữ phong độ', [
@@ -163,8 +163,8 @@ export const WEEKS = [
 ];
 
 export const PREP = [
-  'Cài Anki (máy tính) + AnkiDroid/AnkiMobile, tạo tài khoản AnkiWeb để đồng bộ',
-  'Tạo deck "Conference English" → Options: New cards/day = 15, Maximum reviews/day = 250, bật FSRS. Không cần nhập file mẫu: mỗi buổi đã có nút "Tải thẻ Anki"',
+  'Chọn mục tiêu học 10, 20 hoặc 30 phút mỗi ngày trong cài đặt',
+  'Nghe thử giọng đọc và chọn tốc độ phù hợp với bạn',
   'Điền Bai_bao_cao/Abstract.md và Thuat_ngu_chuyen_nganh.md (20 thuật ngữ)',
   'Chuẩn bị app ghi âm + công cụ chuyển giọng nói thành chữ (Google Docs voice typing / Word Dictate)',
   'Ghi âm baseline 2 phút "Giới thiệu bản thân và nghiên cứu", không chuẩn bị → Ghi_am/00_Baseline',

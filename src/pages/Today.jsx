@@ -1,224 +1,76 @@
-import { useEffect, useRef, useState } from 'react';
-import { Alert, Button, Card, Checkbox, Collapse, Progress, Result, Tag } from 'antd';
-import { CheckOutlined, ClockCircleOutlined, ExportOutlined, FlagOutlined, LeftOutlined, RightOutlined, SoundOutlined } from '@ant-design/icons';
-import { WEEKS, PREP } from '../data.js';
+import { useState } from 'react';
+import { App, Button, Segmented } from 'antd';
+import { ArrowRightOutlined, AudioOutlined, BookOutlined, CheckOutlined, ClockCircleOutlined, FireOutlined, PlayCircleFilled, ReloadOutlined, RiseOutlined, RightOutlined, SoundOutlined, StarFilled, ThunderboltOutlined } from '@ant-design/icons';
 import { useStore, setState } from '../store.js';
-import { TOTAL, DAY_FULL, dateOf, fmt, todayIdx, phaseOf, isTestDay, planFor, lessonFor, doneCount, go } from '../lib.js';
-import { Example, Label, CopyPrompt, TimerButton } from '../components/ui.jsx';
-import LessonCard from '../components/LessonCard.jsx';
-import { PARTS, partOfWeek, secUpTo, TOTAL_SEC, mmss } from '../talk.js';
+import { TOTAL, doneCount, go } from '../lib.js';
+import { activityStreak, contentFor, dueItems, localDay, nextLesson, titleFor } from '../learning.js';
+import { speak, canSpeak } from '../speech.js';
+import { MicrophoneArt } from '../components/learning-ui.jsx';
 
-export default function Today({ i }) {
-  const ti = todayIdx();
-  if (i < 0) return <Prep ti={ti} />;
-  if (i >= TOTAL) return (
-    <Card>
-      <Result status="success" title="Hoàn thành lộ trình"
-        subTitle="Bạn đã đi hết 17 tuần. Xem lại tiến độ và so video tổng duyệt với bản baseline."
-        extra={<Button type="primary" href="#/tien-do">Xem tiến độ</Button>} />
-    </Card>
-  );
-  return <Session i={i} ti={ti} />;
-}
-
-/** Vị trí của buổi hôm nay trong bài nói: phần nào, đoạn nào. */
-function TalkStrip({ wn, d }) {
-  const p = partOfWeek(wn);
-  const box = (children) => (
-    <a href="#/bai-noi" className="mt-4 block rounded-lg border border-primary-border bg-primary-soft p-3 text-ink no-underline hover:border-primary hover:text-ink">{children}</a>
-  );
-  if (!p) return wn >= 9 ? box(
-    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px]">
-      <SoundOutlined className="text-primary" />
-      <span><b className="font-semibold">Bài nói đã đủ 8 phần</b> · khoảng {Math.round(TOTAL_SEC / 60)} phút</span>
-      <span className="text-primary sm:ml-auto">Mở kịch bản →</span>
-    </div>,
-  ) : null;
-  return box(
-    <>
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px]">
-        <span className="font-semibold text-primary">Bài nói · Phần {p.n}/8</span>
-        <span className="font-medium">{p.title} (slide {p.slides})</span>
-        <span className="text-primary sm:ml-auto">Xem cả bài →</span>
-      </div>
-      <div className="mt-2 grid grid-cols-5 gap-1">
-        {p.days.map((t, k) => <div key={k} title={t} className={`h-1.5 rounded-full ${k < d || d >= 5 ? 'bg-primary' : k === d ? 'bg-warning' : 'bg-white'}`} />)}
-      </div>
-      <div className="mt-1.5 text-[13px] text-ink-2">
-        {d < 5 ? <>Hôm nay: <b className="font-medium text-ink">Đoạn {d + 1} – {p.days[d]}</b></> : d === 5 ? <>Hôm nay: nói liền cả Phần {p.n}</> : <>Kiểm tra: từ đầu bài đến hết Phần {p.n} (~{mmss(secUpTo(p.n))})</>}
-        {p.n < 8 && d === 4 && <> · câu cuối nối sang Phần {p.n + 1}: {PARTS[p.n].title}</>}
-      </div>
-    </>,
-  );
-}
-
-function Session({ i, ti }) {
+export default function Today({ i: selected }) {
   const s = useStore();
-  const wn = Math.floor(i / 7) + 1, d = i % 7, week = WEEKS[wn - 1], ph = phaseOf(wn);
-  const blocks = planFor(i);
-  const lesson = lessonFor(i);
-  const doneSet = new Set(s.blocks[i] || []);
-  const allDone = !!s.done[i] || blocks.every((b) => doneSet.has(b.id));
-  const isDone = (b) => allDone || doneSet.has(b.id);
-  const nDone = blocks.filter(isDone).length;
-  const total = blocks.reduce((x, b) => x + b.min, 0);
-  const test = isTestDay(wn, d);
-  const isToday = i === ti;
-
-  const firstOpen = blocks.findIndex((b) => !isDone(b));
-  const [open, setOpen] = useState(firstOpen >= 0 ? [blocks[firstOpen].id] : []);
-  const doneRef = useRef(null);
-  const [justFinished, setJustFinished] = useState(false);
-  useEffect(() => { if (justFinished) doneRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, [justFinished]);
-
-  const finish = (id) => {
-    const list = new Set(doneSet); list.add(id);
-    const complete = blocks.every((b) => list.has(b.id));
-    setState((x) => { x.blocks[i] = [...list]; if (complete) x.done[i] = true; });
-    const next = blocks.find((b) => !list.has(b.id));
-    setOpen(next ? [next.id] : []);
-    if (complete) setJustFinished(true);
-    else setTimeout(() => document.querySelector('.blk-' + next.id)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 250);
-  };
-  const undo = () => { setState((x) => { x.done[i] = false; x.blocks[i] = []; }); setOpen([blocks[0].id]); setJustFinished(false); };
-
-  const items = blocks.map((b, k) => {
-    const done = isDone(b);
-    return {
-      key: b.id,
-      className: 'blk-' + b.id,
-      label: (
-        <div className="flex items-start gap-3">
-          <span className={`grid size-7 shrink-0 place-items-center rounded-full text-[13px] font-semibold ${done ? 'bg-success text-white' : 'bg-primary-soft text-primary'}`}>
-            {done ? <CheckOutlined /> : k + 1}
-          </span>
-          <div className="min-w-0">
-            <div className={`font-semibold ${done ? 'text-ink-3' : 'text-ink'}`}>{b.name}</div>
-            {b.task && <div className="truncate text-[13px] font-normal text-ink-3">{b.task}</div>}
-          </div>
-        </div>
-      ),
-      extra: <Tag className="m-0" variant="filled">{b.min} phút</Tag>,
-      children: (
-        <div className="space-y-4 pl-0 sm:pl-10">
-          <Example ex={b.example} />
-          {b.task && (
-            <div className="rounded-lg border border-line bg-page p-3.5">
-              <Label>{b.taskLabel || 'Nhiệm vụ'}</Label>
-              <div className="font-medium">{b.task}</div>
-              {b.use && (
-                <div className="mt-3 border-t border-line pt-3">
-                  <div className="mb-1.5 text-[13px] text-ink-2">Cố dùng các cụm của hôm nay:</div>
-                  <div className="flex flex-wrap gap-1.5">{b.use.map((u) => <Tag key={u} color="blue" className="m-0">{u}</Tag>)}</div>
-                </div>
-              )}
-            </div>
-          )}
-          <div>
-            <Label>Cách làm</Label>
-            <ol className="m-0 list-none space-y-2 p-0">
-              {b.steps.map((t, n) => (
-                <li key={n} className="flex gap-2.5">
-                  <span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full border border-line bg-white text-[11px] font-semibold text-ink-2">{n + 1}</span>
-                  <span className="text-ink-2">{t}</span>
-                </li>
-              ))}
-            </ol>
-          </div>
-          <div className="flex flex-wrap gap-2 border-t border-line pt-4">
-            <TimerButton min={b.min} />
-            {b.prompt != null && <CopyPrompt k={b.prompt} />}
-            {b.link && (b.link[0].startsWith('http')
-              ? <Button href={b.link[0]} target="_blank" rel="noopener noreferrer" icon={<ExportOutlined />} iconPlacement="end">{b.link[1]}</Button>
-              : <Button href={b.link[0]}>{b.link[1]}</Button>)}
-            {!done && <Button type="primary" icon={<CheckOutlined />} onClick={() => finish(b.id)} className="sm:ml-auto">Xong khối này</Button>}
-          </div>
-        </div>
-      ),
-    };
+  const { message } = App.useApp();
+  const i = selected ?? nextLesson(s);
+  const wn = Math.floor(i / 7) + 1;
+  const lesson = contentFor(i);
+  const due = dueItems(s);
+  const minutes = s.preferences.minutes;
+  const wordCount = Math.min(lesson.words.length, minutes === 10 ? 5 : 10);
+  const sentenceCount = Math.min(lesson.sentences.length, minutes === 10 ? 3 : minutes === 20 ? 5 : 8);
+  const savedSession = s.session?.day === i && s.session?.mode === 'daily' && s.session.index > 0;
+  const studied = Object.values(s.memory);
+  const words = studied.filter((entry) => entry.kind === 'v').length;
+  const sentences = studied.filter((entry) => entry.kind === 's').length;
+  const nDone = doneCount(s);
+  const today = s.activity[localDay()];
+  const goalSeconds = minutes * 60;
+  const weekDates = Array.from({ length: 7 }, (_, index) => {
+    const date = new Date(); const d = (date.getDay() + 6) % 7;
+    date.setDate(date.getDate() - d + index);
+    return date;
   });
+  const weekCount = weekDates.filter((date) => s.activity[localDay(date)]).length;
+  const quote = lesson.sentences.find((item) => item.star) || lesson.sentences[0];
+  const [showTranslation, setShowTranslation] = useState(false);
+  const steps = [
+    { n: '01', title: 'Nạp một chút từ mới', desc: `${wordCount} từ & cụm từ trong ngữ cảnh`, icon: <BookOutlined />, color: 'green', mode: 'vocab', time: minutes === 10 ? 3 : 5 },
+    { n: '02', title: 'Nghe kỹ, nói thành câu', desc: `${sentenceCount} câu mẫu · nghe và nhắc lại`, icon: <SoundOutlined />, color: 'purple', mode: 'listen', time: minutes === 10 ? 4 : minutes === 20 ? 10 : 15 },
+    { n: '03', title: 'Thử nói không nhìn', desc: 'Nhìn ý tiếng Việt, tự nói tiếng Anh', icon: <AudioOutlined />, color: 'peach', mode: 'recall', time: minutes === 10 ? 3 : minutes === 20 ? 5 : 10 },
+  ].filter((step) => step.mode !== 'vocab' || wordCount > 0);
 
   return (
-    <div className="space-y-4">
-      <Card className={test ? 'border-t-[3px] border-t-warning' : ''}>
-        <div className="flex items-start gap-3">
-          <Button shape="circle" icon={<LeftOutlined />} onClick={() => go(`ngay/${i - 1}`)} aria-label="Ngày trước" />
-          <div className="min-w-0 flex-1 text-center">
-            <div className="text-[13px] font-medium text-ink-3">
-              {isToday && <span className="text-warning">Hôm nay · </span>}{DAY_FULL[d]}, {fmt(dateOf(i))}
-            </div>
-            <h1 className="mt-1 mb-0 text-xl font-semibold leading-snug sm:text-2xl">{week.title}</h1>
+    <div className="dashboard animate-in">
+      <div className="welcome-row"><div><div className="eyebrow">MỖI NGÀY MỘT CHÚT, MỖI CHÚT MỘT BƯỚC XA</div><h1>{selected != null ? `Buổi học ${i + 1} của bạn` : 'Chào bạn, mình học một chút nhé'}<span className="hello-spark">✦</span></h1><p>{today ? 'Bạn đã dành thời gian cho tiếng Anh hôm nay. Tiếp tục theo nhịp của mình nhé.' : 'Không cần hoàn hảo. Chỉ cần tự tin hơn hôm qua một câu.'}</p></div><div className="welcome-badge"><span className="status-dot" /> Sẵn sàng cho một bước tiến</div></div>
+
+      <div className="dashboard-columns">
+        <div className="dashboard-main">
+          <section className="hero-card">
+            <div className="hero-copy"><div className="hero-eyebrow"><span className="tiny-pill"><span className="status-dot" /> {s.done[i] ? 'ÔN LẠI BÀI ĐÃ HỌC' : 'BUỔI HỌC DÀNH CHO BẠN'}</span><span>Tuần {wn} · Buổi {i + 1}</span></div><h2>Từng câu nhỏ.<br /><span>Tự tin hơn mỗi ngày.</span></h2><p>Học từ trong câu. Nghe để bắt nhịp.<br />Nói lại để biến kiến thức thành phản xạ.</p><div className="hero-session-title">{titleFor(i)}</div><div className="hero-meta"><span><ClockCircleOutlined /> Khoảng {minutes} phút</span>{wordCount > 0 && <span><BookOutlined /> {wordCount} cụm từ</span>}<span><AudioOutlined /> {sentenceCount} câu nói</span></div><Button type="primary" size="large" className="hero-cta" icon={<PlayCircleFilled />} onClick={() => go(`hoc/${i}/daily`)}>{savedSession ? 'Tiếp tục buổi học' : s.done[i] ? 'Luyện lại buổi này' : 'Bắt đầu buổi học'}<ArrowRightOutlined /></Button><span className="hero-footnote">{savedSession ? `Đã hoàn thành ${s.session.index}/${s.session.steps.length} lượt luyện` : 'Tập trung vào một việc, từng bước một.'}</span></div>
+            <div className="hero-art"><MicrophoneArt /><span className="art-floating art-floating-top"><SoundOutlined /> Listen. Repeat.</span><span className="art-floating art-floating-bottom"><span className="little-check"><CheckOutlined /></span> You’ve got this!</span><span className="art-star star-one">✦</span><span className="art-star star-two">✧</span></div>
+          </section>
+
+          <div className="stats-row">
+            {[{ icon: <FireOutlined />, value: activityStreak(s), label: 'ngày giữ nhịp', color: 'peach', hint: 'Một chút mỗi ngày' }, { icon: <BookOutlined />, value: words, label: 'cụm từ đã học', color: 'green', hint: 'Từ vựng có ngữ cảnh' }, { icon: <AudioOutlined />, value: sentences, label: 'câu đã luyện', color: 'purple', hint: 'Nói trọn câu, nhớ lâu hơn' }].map((stat) => <div className="stat-tile" key={stat.label}><span className={`icon-tile ${stat.color}`}>{stat.icon}</span><div><div className="stat-value">{stat.value}<span>{stat.label}</span></div><span className="stat-hint">{stat.hint}</span></div></div>)}
           </div>
-          <Button shape="circle" icon={<RightOutlined />} onClick={() => go(`ngay/${i + 1}`)} aria-label="Ngày sau" />
-        </div>
-        <div className="mt-4 flex flex-wrap justify-center gap-1.5">
-          <Tag color="blue" className="m-0">Tuần {wn}/17</Tag>
-          <Tag className="m-0">Giai đoạn {ph.n}: {ph.title}</Tag>
-          <Tag icon={<ClockCircleOutlined />} className="m-0">{total} phút</Tag>
-          {test && <Tag color="orange" icon={<FlagOutlined />} className="m-0">Ngày kiểm tra</Tag>}
-        </div>
-        <div className="mt-4">
-          <Progress percent={Math.round((nDone / blocks.length) * 100)} status={allDone ? 'success' : 'normal'} format={() => `${nDone}/${blocks.length}`} />
-          <div className="flex justify-between text-[13px] text-ink-3"><span>khối đã xong</span><span>Buổi {i + 1}/{TOTAL}</span></div>
-        </div>
-        <TalkStrip wn={wn} d={d} />
-        {week.note && <Alert className="mt-4" type="info" showIcon title={week.note} />}
-        {!isToday && ti >= 0 && ti < TOTAL && (
-          <div className="mt-4 text-center"><Button type="link" onClick={() => go('')}>Về buổi hôm nay</Button></div>
-        )}
-      </Card>
 
-      {lesson && <LessonCard key={i} lesson={lesson} i={i}
-        note={lesson.kind === 'new' && partOfWeek(wn) && d < 5 ? `Phần ${wn} · Đoạn ${d + 1}: ${partOfWeek(wn).days[d]}. Học câu ★ trước: nghe, đọc to 2 lần, rồi Tự kiểm tra.` : null} />}
+          <section className="learning-plan"><div className="section-head"><div><span className="eyebrow">NHẸ NHÀNG MÀ CÓ ĐÍCH ĐẾN</span><h2>Hôm nay, học gì?</h2></div><Segmented aria-label="Thời lượng học" size="small" value={minutes} options={[10, 20, 30].map((value) => ({ value, label: `${value} phút` }))} onChange={(value) => setState((x) => { x.preferences.minutes = value; })} /></div><div className="plan-list">{steps.map((step) => <a href={`#/hoc/${i}/${step.mode}`} className="plan-row" key={step.n}><span className={`icon-tile ${step.color}`}>{step.icon}</span><div className="plan-row-copy"><h3>{step.title}</h3><p>{step.desc}</p></div><span className="plan-time">{step.time} phút</span><span className="plan-arrow"><ArrowRightOutlined /></span></a>)}</div><div className="plan-note"><span>✦</span> Các bước được nối sẵn trong buổi học. Bạn cũng có thể luyện riêng từng phần.</div></section>
 
-      <Collapse
-        items={items}
-        activeKey={open}
-        onChange={(k) => setOpen(k)}
-        expandIconPlacement="end"
-        size="large"
-        className="overflow-hidden bg-white [&_.ant-collapse-title]:min-w-0"
-      />
+          <section className="sentence-spotlight"><div className="spotlight-icon">“</div><div className="spotlight-body"><div className="section-head"><span className="eyebrow">MỘT CÂU ĐỂ MANG THEO HÔM NAY</span><button className="text-button" onClick={() => setShowTranslation((v) => !v)}>{showTranslation ? 'Ẩn nghĩa' : 'Xem nghĩa'}</button></div><p className="spotlight-sentence" lang="en">{quote?.en}</p>{showTranslation && <p className="spotlight-translation">{quote?.vi}</p>}<div className="spotlight-footer"><span>Nói to một lần. Thử dùng khi giới thiệu nghiên cứu.</span><button className="round-play" aria-label="Nghe câu hôm nay" disabled={!canSpeak} onClick={() => speak(quote?.en, { rate: s.preferences.rate, onError: () => message.info('Chưa phát được giọng đọc. Bạn có thể đọc to câu mẫu để luyện tiếp.') })}><SoundOutlined /></button></div></div></section>
+        </div>
 
-      {allDone && (
-        <Card ref={doneRef}>
-          <Result
-            status="success"
-            title={`Xong buổi ${i + 1}`}
-            subTitle={`${doneCount(s)}/${TOTAL} buổi đã học.${test ? ' Đừng quên nhập điểm kiểm tra.' : ''}`}
-            extra={[
-              test
-                ? <Button key="a" type="primary" href="#/tien-do">Nhập điểm tuần</Button>
-                : <Button key="a" type="primary" onClick={() => go(`ngay/${i + 1}`)}>Xem trước buổi sau</Button>,
-              <Button key="b" onClick={undo}>Đánh dấu chưa xong</Button>,
-            ]}
-          />
-        </Card>
-      )}
+        <aside className="dashboard-rail">
+          <section className="panel rhythm-panel"><div className="section-head"><h2>Nhịp học tuần này</h2><span className="small-icon"><RiseOutlined /></span></div><p className="panel-subtitle">Đều một chút, tiến xa một chút.</p><div className="week-dots">{weekDates.map((date, index) => { const done = !!s.activity[localDay(date)]; const isToday = localDay(date) === localDay(); return <div key={index} className={`week-day ${isToday ? 'today' : ''}`}><span>{['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'][index]}</span><span className={`day-bubble ${done ? 'done' : ''}`} title={`${date.toLocaleDateString('vi-VN')}: ${done ? 'Đã học' : 'Chưa học'}`}>{done ? <CheckOutlined /> : date.getDate()}</span><i /></div>; })}</div><div className="weekly-summary"><span><strong>{weekCount}</strong> ngày đã học</span><span>Mục tiêu <b>5 ngày</b></span></div><div className="progress-track"><span style={{ width: `${Math.min(weekCount / 5, 1) * 100}%` }} /></div><div className="rhythm-note"><span>🌱</span>{weekCount >= 5 ? 'Bạn đã đạt mục tiêu tuần. Một nhịp học rất tốt!' : weekCount ? 'Bạn đang xây một thói quen tốt. Cứ tiếp tục nhé.' : 'Một buổi học nhỏ là khởi đầu rất đẹp.'}</div></section>
+
+          <section className="review-panel"><div className="review-top"><span className="icon-tile peach"><ReloadOutlined /></span><span className="mini-pill peach">ÔN ĐÚNG LÚC</span></div><h2>{due.length ? `${due.length} câu & cụm từ đang chờ` : 'Giữ những gì đã học'}</h2><p>{due.length ? 'Gặp lại một chút trước khi quên. Chỉ cần vài phút để nhớ chắc hơn.' : 'Câu còn khó sẽ quay lại ở đây. Việc ôn được sắp theo mức nhớ bạn tự đánh giá.'}</p><Button block onClick={() => go(`hoc/${i}/${due.length ? 'review' : 'recall'}`)}>{due.length ? 'Ôn nhanh 5 phút' : 'Thử nhớ câu hôm nay'}<ArrowRightOutlined /></Button></section>
+
+          <section className="panel journey-panel"><div className="section-head"><h2>Chặng đường của bạn</h2><CompassIcon /></div><div className="journey-stage"><span className="stage-badge">{Math.min(Math.floor(i / 7) + 1, 17).toString().padStart(2, '0')}</span><div><span>ĐANG KHÁM PHÁ</span><h3>{wn <= 4 ? 'Xây nền tự tin' : wn <= 9 ? 'Ghép thành bài nói' : wn <= 13 ? 'Làm chủ câu chuyện' : 'Sẵn sàng lên sân khấu'}</h3></div></div><div className="journey-track">{[0, 1, 2, 3].map((index) => <span className={wn > [0, 4, 9, 13][index] ? 'filled' : ''} key={index} />)}</div><p>{nDone}/{TOTAL} buổi đã hoàn thành<br /><span>Học theo nhịp của bạn, không chạy theo lịch.</span></p><a href="#/lo-trinh" className="text-link">Khám phá lộ trình <RightOutlined /></a></section>
+
+          <div className="gentle-note"><span><StarFilled /></span><div><strong>Hôm nay bận cũng không sao.</strong><p>Chọn 10 phút, nói vài câu thật trọn vẹn. Vẫn là một bước tiến.</p></div></div>
+        </aside>
+      </div>
+      {selected != null && <div className="back-today"><Button onClick={() => go('')}>Về góc học tập</Button></div>}
     </div>
   );
 }
 
-function Prep({ ti }) {
-  const s = useStore();
-  const n = PREP.filter((_, k) => s.prep[k]).length;
-  return (
-    <div className="space-y-4">
-      <Card>
-        <div className="text-[13px] font-medium text-warning">Còn {-ti} ngày đến buổi 1 · {fmt(dateOf(0))}</div>
-        <h1 className="mt-1 mb-1 text-2xl font-semibold">Chuẩn bị trước buổi 1</h1>
-        <p className="m-0 text-ink-2">Làm một lần, khoảng 30–45 phút.</p>
-        <Progress className="mt-4" percent={Math.round((n / PREP.length) * 100)} format={() => `${n}/${PREP.length}`} />
-      </Card>
-      <Card styles={{ body: { padding: 8 } }}>
-        {PREP.map((t, k) => (
-          <label key={k} className="flex cursor-pointer gap-3 rounded-md px-3 py-2.5 hover:bg-page">
-            <Checkbox checked={!!s.prep[k]} onChange={(e) => setState((x) => { x.prep[k] = e.target.checked; })} />
-            <span className={s.prep[k] ? 'text-ink-3 line-through' : ''}>{t}</span>
-          </label>
-        ))}
-      </Card>
-      <Button type="primary" size="large" icon={<RightOutlined />} iconPlacement="end" onClick={() => go('ngay/0')}>Xem trước buổi 1</Button>
-    </div>
-  );
-}
+function CompassIcon() { return <ThunderboltOutlined className="text-primary" />; }

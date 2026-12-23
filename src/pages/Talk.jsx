@@ -1,134 +1,37 @@
 import { useState } from 'react';
-import { App as AntApp, Button, Card, Collapse, Segmented, Tag } from 'antd';
-import { CopyOutlined, EyeOutlined, PauseOutlined, SoundOutlined } from '@ant-design/icons';
-import { PARTS, TOTAL_SEC, scriptOf, linesOf, secUpTo, mmss } from '../talk.js';
-import { dateOf, dm, todayIdx } from '../lib.js';
-import { canSpeak, speak, stopSpeaking } from '../speech.js';
+import { App, Button, Collapse, Segmented } from 'antd';
+import { AudioOutlined, CheckOutlined, CopyOutlined, EyeOutlined, HeartFilled, HeartOutlined, SoundOutlined } from '@ant-design/icons';
+import { PARTS, linesOf, scriptOf, TOTAL_SEC } from '../talk.js';
+import { useStore } from '../store.js';
+import { itemId, nextLesson, toggleSaved } from '../learning.js';
 import { PageHead } from '../components/ui.jsx';
-
-/** Trạng thái của phần n theo ngày hôm nay: học trong tuần n (T2–T6), kiểm tra CN. */
-function statusOf(n, ti) {
-  const start = (n - 1) * 7;
-  if (ti > start + 6) return { k: 'done', label: 'Đã học', color: 'green' };
-  if (ti >= start) return { k: 'now', label: ti - start < 5 ? `Đang học · Đoạn ${ti - start + 1}/5` : 'Tuần này · ôn & kiểm tra', color: 'orange' };
-  return { k: 'next', label: `Tuần ${n} · từ ${dm(dateOf(start))}`, color: 'default' };
-}
+import { ListenButton } from '../components/learning-ui.jsx';
+import { go } from '../lib.js';
+import ModelParagraph from '../components/ModelParagraph.jsx';
+import { PARAS } from '../paragraphs.js';
 
 export default function Talk() {
-  const { message } = AntApp.useApp();
-  const ti = todayIdx();
+  const s = useStore();
+  const { message } = App.useApp();
   const [test, setTest] = useState(false);
-  const [open, setOpen] = useState(() => new Set());
-  const [playing, setPlaying] = useState(null);
-  const cur = PARTS.find((p) => statusOf(p.n, ti).k === 'now') || PARTS.find((p) => statusOf(p.n, ti).k === 'next');
-  const [active, setActive] = useState(cur ? [String(cur.n)] : []);
-  const learned = PARTS.filter((p) => statusOf(p.n, ti).k === 'done');
-
-  const play = (key, lines) => {
-    if (playing === key) { stopSpeaking(); setPlaying(null); return; }
-    setPlaying(key);
-    speak(lines, { onEnd: () => setPlaying(null) });
+  const [revealed, setRevealed] = useState(new Set());
+  const currentWeek = Math.min(Math.floor(nextLesson(s) / 7) + 1, 8);
+  const [active, setActive] = useState([String(currentWeek)]);
+  const allLines = PARTS.flatMap((part) => linesOf(part.n).map(([en]) => en));
+  const learnedLines = allLines.filter((en) => s.memory[itemId('s', en)]).length;
+  const copy = async () => {
+    try { await navigator.clipboard.writeText(PARTS.map((part) => `${part.title}\n${linesOf(part.n).map(([en]) => en).join('\n')}`).join('\n\n')); message.success('Đã sao chép toàn bộ bài nói'); }
+    catch { message.info('Chưa sao chép được. Bạn có thể chọn trực tiếp nội dung câu để sao chép.'); }
   };
-  const copyAll = async () => {
-    const text = PARTS.map((p) => `PHẦN ${p.n} · ${p.title} (slide ${p.slides})\n${linesOf(p.n).map(([en]) => en).join('\n')}`).join('\n\n');
-    await navigator.clipboard.writeText(text);
-    message.success('Đã sao chép kịch bản tiếng Anh');
-  };
-
-  const Line = ({ k, en, vi, bridge, next }) => {
-    const hidden = test && !open.has(k);
-    return (
-      <li className="border-b border-line py-2 last:border-b-0">
-        {hidden ? (
-          <>
-            <div className="text-ink-2">{vi}</div>
-            <button type="button" onClick={() => setOpen((s) => new Set(s).add(k))} className="mt-1 flex w-full cursor-pointer items-center gap-2 rounded-md border border-dashed border-primary-border bg-primary-soft px-2.5 py-1 text-left text-[13px] text-primary">
-              <EyeOutlined /> Nói to tiếng Anh, rồi bấm để xem
-            </button>
-          </>
-        ) : (
-          <>
-            <div className="flex items-start gap-1.5">
-              {canSpeak && <button type="button" aria-label="Nghe" onClick={() => speak(en)} className="mt-0.5 shrink-0 cursor-pointer rounded border-0 bg-transparent p-0.5 text-ink-3 hover:bg-primary-soft hover:text-primary"><SoundOutlined /></button>}
-              <span className="font-medium text-ink">{en}</span>
-            </div>
-            <div className="pl-6 text-[13px] text-ink-2">{vi}</div>
-          </>
-        )}
-        {bridge && <Tag color="blue" className="mt-1.5 ml-6">Câu nối → Phần {next.n}: {next.title}</Tag>}
-      </li>
-    );
-  };
-
-  const items = PARTS.map((p) => {
-    const st = statusOf(p.n, ti), sc = scriptOf(p.n), all = linesOf(p.n), next = PARTS[p.n];
+  const items = PARTS.map((part) => {
+    const script = scriptOf(part.n);
+    const lines = linesOf(part.n);
+    const learned = lines.filter(([en]) => s.memory[itemId('s', en)]).length;
     return {
-      key: String(p.n),
-      label: (
-        <div className="flex items-start gap-3">
-          <span className={`grid size-7 shrink-0 place-items-center rounded-full text-[13px] font-semibold ${st.k === 'done' ? 'bg-success text-white' : st.k === 'now' ? 'bg-warning text-white' : 'bg-primary-soft text-primary'}`}>{p.n}</span>
-          <div className="min-w-0">
-            <div className="font-semibold text-ink">{p.title}</div>
-            <div className="text-[13px] font-normal text-ink-3">Slide {p.slides} · ~{mmss(p.sec)} · hết phần này: {mmss(secUpTo(p.n))}</div>
-          </div>
-        </div>
-      ),
-      extra: <Tag color={st.color} className="m-0 hidden sm:inline-block">{st.label}</Tag>,
-      children: (
-        <div className="space-y-4 pl-0 sm:pl-10">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="text-[13px] text-ink-2">{p.why}</span>
-            <Tag color={st.color} className="m-0 sm:hidden">{st.label}</Tag>
-            {canSpeak && <Button size="small" className="sm:ml-auto" icon={playing === p.n ? <PauseOutlined /> : <SoundOutlined />} onClick={() => play(p.n, all.map(([en]) => en))}>{playing === p.n ? 'Dừng' : 'Nghe cả phần'}</Button>}
-          </div>
-          {p.n > 1 && <div className="rounded-md bg-page px-3 py-2 text-[13px] text-ink-3">Nối từ Phần {p.n - 1}: “{linesOf(p.n - 1).at(-1)[0]}”</div>}
-          {sc.map((x) => (
-            <div key={x.d}>
-              <div className="text-xs font-semibold uppercase tracking-wide text-ink-3">Đoạn {x.d + 1} · {x.day} <span className="font-normal normal-case">(T{x.d + 2}, {dm(dateOf((p.n - 1) * 7 + x.d))})</span></div>
-              <ul className="m-0 list-none p-0">
-                {x.lines.map(([en, vi], m) => {
-                  const last = x.d === 4 && m === x.lines.length - 1 && next;
-                  return <Line key={m} k={`${p.n}-${x.d}-${m}`} en={en} vi={vi} bridge={last} next={next} />;
-                })}
-              </ul>
-            </div>
-          ))}
-        </div>
-      ),
+      key: String(part.n),
+      label: <div className="talk-part-heading"><span className="icon-tile purple">{learned === lines.length ? <CheckOutlined /> : String(part.n).padStart(2, '0')}</span><div><h2>{part.title}</h2><p>Slide {part.slides} · khoảng {Math.round(part.sec / 60 * 10) / 10} phút · {learned}/{lines.length} câu đã luyện</p></div></div>,
+      children: <div><div className="talk-actions"><ListenButton text={lines.map(([en]) => en)} label="Nghe cả phần" /><Button type="primary" ghost icon={<AudioOutlined />} onClick={() => go(`hoc/${(part.n - 1) * 7}/listen`)}>Luyện từ đoạn đầu</Button></div>{script.map((chunk) => { const day = (part.n - 1) * 7 + chunk.d; const para = PARAS[`${part.n}-${chunk.d}`]; return <div className="talk-script" key={chunk.d}><div className="talk-script-title"><span>ĐOẠN {chunk.d + 1} · {chunk.day}</span><a href={`#/hoc/${day}/listen`}>Luyện đoạn này ↗</a></div>{chunk.lines.map(([en, vi], index) => { const id = itemId('s', en); const k = `${part.n}-${chunk.d}-${index}`; const hidden = test && !revealed.has(k); const saved = s.saved.includes(id); return <div className="talk-line" key={id}><ListenButton text={en} size="small" label="" /><div>{hidden ? <><p>{vi}</p><Button size="small" type="dashed" icon={<EyeOutlined />} onClick={() => setRevealed((old) => new Set(old).add(k))}>Tôi đã nói · Xem câu mẫu</Button></> : <><p lang="en">{en}</p><small>{vi}</small></>}</div><button className={`save-button ${saved ? 'saved' : ''}`} aria-label={saved ? `Bỏ lưu ${en}` : `Lưu ${en}`} aria-pressed={saved} onClick={() => toggleSaved(id)}>{saved ? <HeartFilled /> : <HeartOutlined />}</button></div>; })}{para && <details className="talk-para"><summary className="cursor-pointer text-xs text-secondary">Mở đoạn mẫu dùng từ vựng trong ngữ cảnh</summary><div className="mt-4"><ModelParagraph key={`${part.n}-${chunk.d}-${test}`} para={para} test={test} title="Đoạn mẫu mở rộng" count={0} /></div></details>}</div>; })}</div>,
     };
   });
-
-  return (
-    <>
-      <PageHead eyebrow="Kịch bản" title="Bài nói của bạn" />
-      <div className="space-y-4">
-        <Card>
-          <p className="mt-0 text-ink-2">
-            Bài nói chia <b className="text-ink">8 phần, khoảng {Math.round(TOTAL_SEC / 60)} phút</b>, theo đúng mạch của bài báo:
-            vấn đề → khoảng trống → câu hỏi → thiết kế → thí nghiệm → kết quả → phân tích → khuyến nghị.
-            Mỗi tuần (1–8) học 1 phần, mỗi ngày 1 đoạn; câu cuối mỗi phần nối sang phần sau.
-            Hết tuần 9 ({dm(dateOf(62))}) bạn nói được cả bài, còn khoảng 8 tuần để bỏ script, luyện hỏi đáp và tổng duyệt.
-          </p>
-          <div className="mb-1 flex h-2.5 overflow-hidden rounded-full bg-page">
-            {PARTS.map((p) => {
-              const st = statusOf(p.n, ti);
-              return <div key={p.n} title={`Phần ${p.n}: ${p.title}`} style={{ width: `${(p.sec / TOTAL_SEC) * 100}%` }} className={`border-r-2 border-white last:border-r-0 ${st.k === 'done' ? 'bg-success' : st.k === 'now' ? 'bg-warning' : 'bg-primary-border'}`} />;
-            })}
-          </div>
-          <div className="flex justify-between text-[13px] text-ink-3">
-            <span>Đã học {learned.length}/8 phần</span>
-            <span>{learned.length ? `nói được ~${mmss(secUpTo(learned.at(-1).n))}` : 'bắt đầu từ Phần 1'}</span>
-          </div>
-          <div className="mt-4 flex flex-wrap gap-2">
-            <Segmented value={test ? 'test' : 'read'} onChange={(v) => { setTest(v === 'test'); setOpen(new Set()); }}
-              options={[{ label: 'Xem cả hai', value: 'read' }, { label: 'Tự kiểm tra', value: 'test' }]} />
-            <Button icon={<CopyOutlined />} onClick={copyAll} className="sm:ml-auto">Sao chép kịch bản</Button>
-            {canSpeak && <Button icon={playing === 'all' ? <PauseOutlined /> : <SoundOutlined />} onClick={() => play('all', PARTS.flatMap((p) => linesOf(p.n).map(([en]) => en)))}>{playing === 'all' ? 'Dừng' : 'Nghe cả bài'}</Button>}
-          </div>
-          <p className="mt-3 mb-0 text-[13px] text-ink-3">Chỗ [ngoặc vuông] thay bằng thông tin của bạn. Từ tuần 10, chép kịch bản sang ghi chú slide và rút dần còn từ khóa.</p>
-        </Card>
-        <Collapse activeKey={active} onChange={setActive} items={items} className="bg-white [&_.ant-collapse-title]:min-w-0" expandIconPlacement="end" />
-      </div>
-    </>
-  );
+  return <div className="animate-in"><PageHead eyebrow="NGHE THÀNH NHỊP · NÓI THÀNH CÂU" title="Tiếng Anh, bằng giọng của bạn" desc="8 phần của bài nói nghiên cứu. Chọn một đoạn, nghe kỹ rồi nói lại." extra={<Button type="primary" icon={<AudioOutlined />} onClick={() => go(`hoc/${nextLesson(s)}/listen`)}>Luyện câu hôm nay</Button>} /><section className="talk-intro"><span className="icon-tile purple"><SoundOutlined /></span><div><h2>Một câu chuyện, từ mở đầu đến kết luận</h2><p>{learnedLines}/{allLines.length} câu đã luyện · {PARTS.length} phần · giọng mẫu khoảng {Math.round(TOTAL_SEC / 60)} phút<br />Chỗ [ngoặc vuông] là thông tin bạn cần thay khi nói. Nghe để bắt nhịp, rồi diễn đạt theo cách của mình.</p></div></section><div className="filter-bar"><Segmented value={test ? 'recall' : 'read'} options={[{ value: 'read', label: 'Nghe & xem câu' }, { value: 'recall', label: 'Che câu, tự nói' }]} onChange={(value) => { setTest(value === 'recall'); setRevealed(new Set()); }} /><div className="talk-actions mb-0"><ListenButton text={allLines} label="Nghe toàn bài" /><Button icon={<CopyOutlined />} onClick={copy}>Sao chép</Button></div></div><Collapse activeKey={active} onChange={setActive} items={items} expandIconPlacement="end" className="bg-white" /></div>;
 }

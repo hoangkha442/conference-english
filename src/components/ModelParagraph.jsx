@@ -1,7 +1,8 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Button, Tag } from 'antd';
 import { EyeOutlined, PauseOutlined, SoundOutlined, TranslationOutlined } from '@ant-design/icons';
 import { canSpeak, speak, stopSpeaking } from '../speech.js';
+import { useStore } from '../store.js';
 
 const plain = (t) => t.replace(/[{}]/g, '');
 /** Tô màu các từ của buổi (viết trong {ngoặc nhọn}). */
@@ -15,16 +16,18 @@ function Marked({ text }) {
  * Đoạn văn mẫu dùng hết từ của buổi. test = true: hiện bản Việt, che bản Anh để tự nói lại.
  */
 export default function ModelParagraph({ para, test, title, count }) {
+  const s = useStore();
   const [shown, setShown] = useState(false);
   const [vi, setVi] = useState(false);
   const [playing, setPlaying] = useState(false);
+  useEffect(() => () => stopSpeaking(), []);
   const hidden = test && !shown;
   const [qEn, qVi] = para.q ? para.q.split(' = ') : [];
 
   const play = () => {
     if (playing) { stopSpeaking(); setPlaying(false); return; }
     setPlaying(true);
-    speak([...(qEn && !qEn.startsWith('(') ? [qEn] : []), plain(para.en)], { onEnd: () => setPlaying(false) });
+    speak([...(qEn && !qEn.startsWith('(') ? [qEn] : []), plain(para.en)], { rate: s.preferences.rate, onEnd: () => setPlaying(false) });
   };
 
   return (

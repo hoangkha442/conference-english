@@ -1,25 +1,29 @@
-// Đọc tiếng Anh bằng giọng có sẵn của trình duyệt.
 export const canSpeak = typeof window !== 'undefined' && 'speechSynthesis' in window;
+const clean = (text) => text.replace(/[{}]/g, '').replace(/\s*\([^)]*\)/g, '').replace(/…/g, '').replace(/\[([^\]]*)\]/g, (_, value) => value === 'UNK' ? 'unknown' : '');
+let finish = null;
 
-const clean = (t) => t.replace(/\s*\([^)]*\)/g, '').replace(/[…]/g, '').replace(/\[[^\]]*\]/g, '…');
-const voice = () => {
-  const vs = window.speechSynthesis.getVoices();
-  return vs.find((x) => x.lang === 'en-US') || vs.find((x) => x.lang.startsWith('en'));
-};
-
-/** Đọc một hoặc nhiều câu nối tiếp (bỏ phần trong ngoặc tròn, vd "(0.527)"). */
-export function speak(text, { onEnd } = {}) {
-  const synth = window.speechSynthesis;
-  synth.cancel();
-  const list = Array.isArray(text) ? text : [text];
-  const v = voice();
-  list.forEach((t, k) => {
-    const u = new SpeechSynthesisUtterance(clean(t));
-    u.lang = 'en-US';
-    u.rate = 0.9;
-    if (v) u.voice = v;
-    if (k === list.length - 1 && onEnd) u.onend = onEnd;
-    synth.speak(u);
+export function stopSpeaking() {
+  if (canSpeak) window.speechSynthesis.cancel();
+  const callback = finish;
+  finish = null;
+  callback?.();
+}
+export function speak(text, { onEnd, onError, rate = 0.9 } = {}) {
+  stopSpeaking();
+  if (!canSpeak) { onError?.(); onEnd?.(); return; }
+  const list = (Array.isArray(text) ? text : [text]).filter(Boolean);
+  if (!list.length) { onEnd?.(); return; }
+  const voices = window.speechSynthesis.getVoices();
+  const voice = voices.find((v) => v.lang === 'en-US') || voices.find((v) => v.lang.startsWith('en'));
+  finish = onEnd;
+  list.forEach((line, index) => {
+    const utterance = new SpeechSynthesisUtterance(clean(line));
+    utterance.lang = 'en-US'; utterance.rate = Number(rate) || 0.9;
+    if (voice) utterance.voice = voice;
+    if (index === list.length - 1) utterance.onend = () => { const callback = finish; finish = null; callback?.(); };
+    utterance.onerror = (event) => {
+      if (!['interrupted', 'canceled'].includes(event.error)) { onError?.(); stopSpeaking(); }
+    };
+    window.speechSynthesis.speak(utterance);
   });
 }
-export const stopSpeaking = () => canSpeak && window.speechSynthesis.cancel();
